@@ -19,6 +19,8 @@
 
 **本地模型**分为语音识别、字幕翻译和语音检测。Whisper 和 NLLB 可独立选 CPU 或 NVIDIA CUDA，点 **保存并应用** 生效。旧配置沿用已有设备选项。运行中的模型要先切换或停止服务，再卸载。Whisper 和 NLLB 的下载放在 Hugging Face 共享缓存中，卸载会移除对应仓库的缓存。卸载任一 Qwen3-ASR 模型会保留共享的对齐模型、语言检测模型和 Vulkan 运行库。Silero 随环境提供，FSMN 在 **语音检测与预读** 中选用后准备。
 
+使用 [Cohere 与 Parakeet](providers.zh-CN.md#cohere-与-parakeet) 时，在**本地模型**下载所需权重，选择 CPU 或 Vulkan。在**字幕**页选择识别模型和视频语言，保存并应用。Parakeet 仅支持日语，目录规则也须指定或继承受支持的语言。桌面桥使用 `asr=cohere-nano|cohere-2|parakeet-ja`、`crisp_device=cpu|vulkan` 和 `cohere_mode=clean|verbatim`。更改模型、设备或适用的转录风格会重启识别。卸载时只删除所选权重，保留共享运行时。四个快速预设保持不变。
+
 在 **语音检测与预读** 页，**语音检测（VAD）** 用于选择检测模型、调整语音分段。**预读与跳转** 用于调整播放和跳转时读取的音频范围。
 
 已安装 Qwen3-ASR 的用户升级后，在 **本地模型** 中点击所用 Qwen3-ASR 模型的 **下载**，然后回到 **字幕** 页点击 **保存并应用**。安装流程会补齐约 78 MB 的共享语言检测模型，并复用已下载的语音识别权重。参见 [Qwen3-ASR 语言检测](providers.zh-CN.md#qwen3-asr-语言检测)。

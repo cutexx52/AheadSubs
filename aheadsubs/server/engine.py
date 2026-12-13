@@ -19,7 +19,7 @@ from uuid import uuid4
 
 from ..inference.audio import Segmentation, make_wav
 from ..inference.errors import provider_error
-from ..inference.providers import Cue, NLLB_LANGUAGES
+from ..inference.providers import Cue, NLLB_LANGUAGES, accepts_source, clear_dialogue
 from ..inference.recognition_cache import RecognitionCache
 from .history import InspectionError, create_history, remember_failed_cues, remember_media
 from .metrics import SESSION_TIMEOUT, SOURCES, Samples
@@ -225,19 +225,6 @@ def srt_time(seconds):
     minutes, seconds = divmod(seconds, 60)
     hours, minutes = divmod(minutes, 60)
     return f"{hours:02}:{minutes:02}:{seconds:02},{ms:03}"
-
-
-def clear_dialogue(text):
-    """Keep normal repetitions, drop pathological runs of the same text."""
-    compact = "".join(char for char in text.casefold() if char.isalnum())
-    if len(compact) < 14:
-        return True
-    for size in range(1, min(12, len(compact) // 7) + 1):
-        repeat = compact[:size]
-        count = len(compact) // size
-        if compact[:count * size] == repeat * count:
-            return False
-    return True
 
 
 class SubtitlePipeline:
@@ -504,6 +491,8 @@ class Relay:
 
     def update(self, identifier, playback, source="http", *, background=False, pipeline=None):
         pipeline = self.playback_pipeline(pipeline)
+        if not accepts_source(pipeline.recognizer, playback.source):
+            raise ValueError("Select a supported source language for this speech model")
         received = time.monotonic()
         info = playback.path.stat()
         key = self._identity(playback, info, pipeline)
@@ -576,8 +565,9 @@ class Relay:
         with self.lock:
             if not self.background_idle():
                 return None
+            result = self.update(identifier, playback, background=True, pipeline=pipeline)
             self.background_session = identifier
-            return self.update(identifier, playback, background=True, pipeline=pipeline)
+            return result
 
     def active_background_models(self):
         with self.lock:

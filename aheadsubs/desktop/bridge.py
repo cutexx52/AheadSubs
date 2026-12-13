@@ -7,6 +7,7 @@ import sys
 from contextlib import redirect_stdout
 
 from ..user_errors import ServiceStateError, UserInputError
+from ..inference import crisp
 from ..inference.errors import ProviderError
 from . import assets, credentials, hardware, runtime
 from .assets import MODELS
@@ -74,7 +75,8 @@ def validate_settings(updates):
             raise UserInputError("invalid-setting", f"无效的设置项 {key}。", key)
         settings[key] = str(value).strip()
     for key, options in {
-        "asr": {"local", "openai", "compatible", "qwen", "dashscope"}, "qwen_size": {"0.6b", "1.7b"},
+        "asr": {"local", "openai", "compatible", "qwen", "dashscope", *crisp.MODELS}, "qwen_size": {"0.6b", "1.7b"},
+        "crisp_device": {"cpu", "vulkan"}, "cohere_mode": {"clean", "verbatim"},
         "mt": {"local", "openai", "compatible", "qwen-mt", "chatgpt", "minimax"}, "device": {"cpu", "cuda"},
         "asr_device": {"", "cpu", "cuda"}, "mt_device": {"", "cpu", "cuda"},
         "diagnostics": {"0", "1"}, "pot_hotkey": {"0", "1"}, "vad_model": {"silero", "fsmn"},
@@ -107,6 +109,8 @@ def validate_settings(updates):
     if ast or "openai" in (settings["asr"], settings["mt"]):
         credentials.resolve(settings, "openai")
     if not ast:
+        if settings["asr"] in crisp.MODELS and settings["source"] not in crisp.languages(settings["asr"]):
+            raise UserInputError("crisp-source", "请手动选择模型支持的视频语言。Parakeet 仅支持日语。")
         if settings["mt"] == "qwen-mt" or settings["asr"] == "dashscope":
             qwen_mt_credentials(settings["qwen_mt_url"], api_key=credentials.resolve(settings, "dashscope"))
         if settings["asr"] == "compatible":

@@ -40,7 +40,7 @@ Use Players (播放器) → One-click setup (一键配置), restart the player, 
 | Windows ARM64 | No native package; x64 emulation is unverified. |
 | 32-bit Windows, Windows 7/8.1, S Mode | Outside the current release and validation scope. |
 
-CPU can run faster-whisper and NLLB. Qwen3-ASR depends on hardware and drivers supported by its Vulkan runtime; CTranslate2 NVIDIA mode uses CUDA 12 libraries. Launching successfully and sustaining multiple real-time sessions are different tests. See [performance](performance.md).
+Both packages support [Cohere and Japanese Parakeet](providers.md#cohere-and-parakeet) on CPU or Vulkan. CPU can also run faster-whisper and NLLB. Qwen3-ASR depends on hardware and drivers supported by its Vulkan runtime; CTranslate2 NVIDIA mode uses CUDA 12 libraries. Launching successfully and sustaining multiple real-time sessions are different tests. See [performance](performance.md).
 
 ## Source fallback and upgrades
 

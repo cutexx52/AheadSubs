@@ -14,8 +14,18 @@ public partial class MainWindow : Window
     private sealed record Choice(string Label, string Value);
     private static readonly Choice[] LocalModels =
     [new("Qwen3-ASR 0.6B", "qwen-0.6b"), new("Qwen3-ASR 1.7B", "qwen-1.7b"),
+     new("Cohere Transcribe 2 Nano", "cohere-nano"), new("Cohere Transcribe 2", "cohere-2"),
+     new("Parakeet TDT 0.6B JA", "parakeet-ja"),
      new("Whisper Small", "whisper-small"), new("NLLB-200 600M INT8", "nllb")];
-    private static readonly double[] ModelSizes = [0.63, 1.33, 0.49, 0.65];
+    private static readonly double[] ModelSizes = [0.63, 1.33, 0.50, 2.31, 0.67, 0.49, 0.65];
+    private static bool IsCrisp(string id) => id is "cohere-nano" or "cohere-2" or "parakeet-ja";
+
+    private static void CheckSpeechLanguage(string speech, string source)
+    {
+        if (IsCrisp(speech) && (speech == "parakeet-ja" ? source != "ja"
+                : source is not ("ar" or "de" or "el" or "en" or "es" or "fr" or "it" or "ja" or "ko" or "nl" or "pl" or "pt" or "vi" or "zh")))
+            throw new InvalidOperationException(SetupText.Get("crisp-source"));
+    }
     private sealed record ModelDownload(string Id, string Label, string Details, string Status, string Action,
         bool Installed, bool CanAct, string? DisabledReason);
     private static readonly Choice[] DashScopeSpeechModels =
@@ -289,6 +299,8 @@ public partial class MainWindow : Window
                         entry["prompt"]?.ToString() ?? "");
         LlmModel.Text = Setting("llm_model");
         WhisperDevice.SelectedValue = Setting("asr_device") is { Length: > 0 } asrDevice ? asrDevice : Setting("device", "cpu");
+        CrispDevice.SelectedValue = Setting("crisp_device", "cpu");
+        CohereMode.SelectedValue = Setting("cohere_mode", "clean");
         NllbDevice.SelectedValue = Setting("mt_device") is { Length: > 0 } mtDevice ? mtDevice : Setting("device", "cpu");
         LoadChatGptAccounts(chatGptAccounts, Setting("chatgpt_account"), Setting("chatgpt_model"));
         PopulateModels();
@@ -478,6 +490,11 @@ public partial class MainWindow : Window
         var language = Language.GetSpecificCulture();
         string endpoint = QwenUrl.Text;
         ShowPrice(SpeechCost, Selected(SpeechModel), endpoint, language);
+        if (IsCrisp(Selected(SpeechModel)))
+        {
+            SpeechCost.Text = SetupText.Get("crisp-source");
+            SpeechCost.Visibility = Visibility.Visible;
+        }
         ShowPrice(TranslationCost, Selected(TranslationModel), endpoint, language);
         ShowPrice(CloudAsrCost, Selected(DashScopeSpeech), endpoint, language);
         ShowPrice(CloudNmtCost, Selected(DashScopeTranslation), endpoint, language);
@@ -533,6 +550,8 @@ public partial class MainWindow : Window
         if (speech.StartsWith("qwen-", StringComparison.Ordinal) && !IsDashScopeSpeech(speech))
             routes.Add(SetupText.Get("asr-device", "Vulkan GPU"));
         else if (speech == "whisper-small") routes.Add(SetupText.Get("asr-device", DeviceName(WhisperDevice)));
+        else if (IsCrisp(speech)) routes.Add(SetupText.Get("asr-device",
+            Selected(CrispDevice) == "vulkan" ? "Vulkan GPU" : SetupText.Get("cpu-device")));
         if (mt == "nllb") routes.Add(SetupText.Get("mt-device", DeviceName(NllbDevice)));
         ComputeSummary.Text = string.Join("  ·  ", routes);
         ComputeSummary.Visibility = Visible(routes.Count > 0);
@@ -550,7 +569,8 @@ public partial class MainWindow : Window
         {
             string id = model.Value;
             bool downloaded = Installed(id), inUse = activeModels.Contains(id);
-            string hardware = id.StartsWith("qwen-", StringComparison.Ordinal) ? "Vulkan GPU" : "CPU / NVIDIA CUDA";
+            string hardware = IsCrisp(id) ? "CPU / Vulkan GPU"
+                : id.StartsWith("qwen-", StringComparison.Ordinal) ? "Vulkan GPU" : "CPU / NVIDIA CUDA";
             string status = downloaded ? SetupText.Get(inUse ? "active-model" : "installed-model")
                 : guidedModels.Contains(id) ? SetupText.Get("needed") : "";
             return new ModelDownload(id, model.Label, SetupText.Get("model-info", hardware, ModelSizes[index]), status,
@@ -566,6 +586,7 @@ public partial class MainWindow : Window
         string speech = preset?.Speech ?? Selected(SpeechModel), translation = preset?.Translation ?? Selected(TranslationModel);
         if (speech.Length == 0 || translation.Length == 0)
             throw new InvalidOperationException(UiText.Get("SelectModels"));
+        CheckSpeechLanguage(speech, Selected(SourceLanguage));
         if (!int.TryParse(ChunkSeconds.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int chunk) || chunk < 4 || chunk > 20)
             throw new InvalidOperationException(UiText.Get("InvalidChunk"));
         if (!double.TryParse(MaxSpeech.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double maximum) || maximum < 2 || maximum > 20)
@@ -574,6 +595,7 @@ public partial class MainWindow : Window
         {
             ["source"] = Selected(SourceLanguage), ["route"] = "asr+mt", ["pot_hotkey"] = "1",
             ["asr_device"] = preset is { Speech: "whisper-small" } ? preset.Device : Selected(WhisperDevice),
+            ["crisp_device"] = Selected(CrispDevice), ["cohere_mode"] = Selected(CohereMode),
             ["mt_device"] = preset is { Translation: "nllb" } ? preset.Device : Selected(NllbDevice),
             ["target"] = Selected(TargetLanguage), ["bilingual"] = Bilingual.IsChecked == true ? "1" : "0",
             ["translation_enhancements"] = CollectEnhancements(),
@@ -642,7 +664,8 @@ public partial class MainWindow : Window
     {
         if (((FrameworkElement)sender).Tag is not ModelDownload row || !row.CanAct) return;
         if (row.Installed && System.Windows.MessageBox.Show(this,
-            SetupText.Get(row.Id.StartsWith("qwen-", StringComparison.Ordinal) ? "uninstall-ask-local" : "uninstall-ask", row.Label),
+            SetupText.Get(IsCrisp(row.Id) || row.Id.StartsWith("qwen-", StringComparison.Ordinal)
+                ? "uninstall-ask-local" : "uninstall-ask", row.Label),
             "AheadSubs", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         await Act(SetupText.Get(row.Installed ? "uninstalling" : "downloading", row.Label), async () =>
@@ -804,6 +827,22 @@ public partial class MainWindow : Window
         Require(catalog["qwen-1.7b"] is { Installed: true, CanAct: false }
                 && catalog["whisper-small"].Details.Contains(0.49.ToString("0.00", InterfaceLocale.Culture)) && catalog["whisper-small"].CanAct,
                 "model size and download state");
+        Require(catalog["cohere-nano"].CanAct && catalog["cohere-2"].CanAct && catalog["parakeet-ja"].CanAct,
+                "optional speech downloads");
+        models["cohere-nano"] = true;
+        PopulateModels("cohere-nano");
+        CrispDevice.SelectedValue = "vulkan";
+        CohereMode.SelectedValue = "verbatim";
+        var nano = CollectSettings();
+        Require(nano["asr"]?.ToString() == "cohere-nano" && nano["crisp_device"]?.ToString() == "vulkan"
+            && nano["cohere_mode"]?.ToString() == "verbatim", "local speech settings");
+        SourceLanguage.SelectedValue = "";
+        bool rejected = false;
+        try { CollectSettings(); }
+        catch (InvalidOperationException ex) { rejected = ex.Message == SetupText.Get("crisp-source"); }
+        Require(rejected, "manual source language");
+        models.Remove("cohere-nano");
+        LoadControls();
         LoadKeys(new JsonObject { ["openai"] = new JsonObject { ["mode"] = "direct", ["saved"] = true } });
         Require(CollectKeyEdits().Count == 0, "loading a stored key leaves it untouched");
         var values = CollectSettings();

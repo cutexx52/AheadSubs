@@ -56,11 +56,16 @@
   <data name="uninstalling" xml:space="preserve"><value>正在卸载 {0}…</value></data>
   <data name="uninstalled" xml:space="preserve"><value>已卸载模型。</value></data>
   <data name="model-info" xml:space="preserve"><value>{0} · 约 {1:0.00} GB</value></data>
-  <data name="shared-info" xml:space="preserve"><value>两款 Qwen3-ASR 共用约 0.71 GB 的对齐模型、自动语言检测模型和运行库。</value></data>
+  <data name="shared-info" xml:space="preserve"><value>两款 Qwen3-ASR 共用约 0.71 GB 的对齐模型、自动语言检测模型和运行库。 Cohere 和 Parakeet 共用 CPU 和 Vulkan 运行库。</value></data>
   <data name="whisper-device" xml:space="preserve"><value>Whisper Small 运算设备</value></data>
   <data name="nllb-device" xml:space="preserve"><value>NLLB 运算设备</value></data>
   <data name="cpu-device" xml:space="preserve"><value>CPU</value></data>
   <data name="cuda-device" xml:space="preserve"><value>NVIDIA CUDA</value></data>
   <data name="asr-device" xml:space="preserve"><value>识别：{0}</value></data>
   <data name="mt-device" xml:space="preserve"><value>翻译：{0}</value></data>
+  <data name="crisp-device" xml:space="preserve"><value>Cohere 和 Parakeet 运算设备</value></data>
+  <data name="cohere-mode" xml:space="preserve"><value>Cohere 转录方式</value></data>
+  <data name="cohere-clean" xml:space="preserve"><value>整理原文 · 减少语气词和口误</value></data>
+  <data name="cohere-verbatim" xml:space="preserve"><value>原样转录 · 保留口语表达</value></data>
+  <data name="crisp-source" xml:space="preserve"><value>请手动选择视频语言。Parakeet 仅支持日语。</value></data>
 </root>

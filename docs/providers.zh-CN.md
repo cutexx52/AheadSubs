@@ -9,6 +9,7 @@
 | 阶段 | 选择 | 条件 |
 | --- | --- | --- |
 | 本地语音识别 | Qwen3-ASR 0.6B / 1.7B | Windows x64 CrispASR Vulkan 运行时、Q4_K 权重、共享对齐模型和 Whisper Tiny 语言检测模型。 |
+| 本地语音识别 | Cohere Transcribe 2 Nano / 2 和 Parakeet TDT 0.6B JA | Windows x64 CPU 或 Vulkan，手动选择源语言 |
 | 本地语音识别 | faster-whisper Small | CTranslate2，可用 CPU 或受支持的 NVIDIA CUDA 环境。 |
 | 本地文本翻译 | NLLB 600M INT8 | CTranslate2，可用 CPU 或 CUDA。默认 checkpoint 的基础权重采用 CC BY-NC 4.0。 |
 | 云端文本翻译 | Qwen-MT Flash / Lite / Plus | 阿里云百炼 Base URL 与 API Key。仅向该 provider 发送待翻译的字幕文本。 |
@@ -33,6 +34,32 @@ python -m aheadsubs serve --asr dashscope --dashscope-asr-model qwen-audio-3.1-a
 Qwen3-ASR 由服务管理一个共享的本地进程。CLI 的 `--device` 设置 CTranslate2 默认设备；`--asr-device` 可单独覆盖本地 Whisper，`--mt-device` 可覆盖 NLLB。Qwen3-ASR 使用其自身的 Vulkan 运行时。[CrispASR](https://github.com/CrispStrobe/CrispASR) · [NLLB 模型卡](https://huggingface.co/facebook/nllb-200-distilled-600M) · [Qwen-MT 接口](https://www.alibabacloud.com/help/en/model-studio/qwen-mt-api)
 
 百炼 ASR 原生接口可能不返回语种代码。与需要明确输入语言的 NLLB 搭配时，建议在首页选定源语言。[百炼短音频转录接口](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-http-api)
+
+### Cohere 与 Parakeet
+
+先在[本地模型](desktop.zh-CN.md#日常使用)下载安装，再启动服务。首次安装会同时下载 CrispASR 0.8.59 的 CPU 版和 Vulkan 版，保存在 Windows 用户数据目录下的 `crispasr/0.8.59`，与 Qwen3-ASR 分开。之后可以离线切换设备。
+
+| CLI 模型 | Q8_0 权重 | 支持的源语言代码 |
+| --- | --- | --- |
+| `cohere-nano` | 0.50 GB | `ar de el en es fr it ja ko nl pl pt vi zh` |
+| `cohere-2` | 2.31 GB | 与 Nano 相同 |
+| `parakeet-ja` | 0.67 GB | 仅 `ja` |
+
+例如，播放日语视频并在本地翻译时，还需安装 NLLB，然后运行
+
+```powershell
+python -m aheadsubs serve --asr cohere-nano --default-source ja --crisp-device cpu --mt local --device cpu
+```
+
+设备可选 `--crisp-device cpu`（默认）或 `vulkan`。Cohere 支持 `--cohere-mode clean`（默认，整理口语）或 `verbatim`（尽量保留口语细节）。Parakeet 忽略该选项。请在播放器中手选支持的源语言，或通过 `--default-source` 指定。当前版本可能原样返回 `auto`，无法提供可靠的语种结果。需要自动识别时可选择 Whisper 或 Qwen3-ASR。
+
+播放和文件转录缓存按权重摘要、运行时版本、设备、适用的转录风格和语言策略区分。重新分配本机端口不会让缓存失效。非空文本缺少时间戳、时间区间无效或出现异常重复时，任务会报错，重试时可以重新处理音频。
+
+#### 可选下载镜像
+
+模型默认从 Hugging Face 下载。要试用 [HF-Mirror](https://hf-mirror.com/)，在 PowerShell 中执行 `$env:HF_ENDPOINT = "https://hf-mirror.com"`，再从同一窗口启动 AheadSubs。请使用可信的 HTTPS 基础地址，不带凭据、查询参数或片段。这个环境变量也会影响从该窗口启动的其他 Hub 客户端，关闭窗口即可撤销。
+
+Qwen、Cohere 和 Parakeet 的下载保留固定文件路径和 SHA-256 校验，同一次安装中传输中断时尝试从所选地址续传。镜像可能重定向到境外存储，无法保证不消耗跨境流量。运行时压缩包仍来自 GitHub。另见[模型许可](licenses.zh-CN.md)。
 
 ### Qwen3-ASR 语言检测
 

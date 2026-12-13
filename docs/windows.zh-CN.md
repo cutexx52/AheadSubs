@@ -40,7 +40,7 @@ Windows 桌面版默认在启动后从 GitHub 检查正式版本，常驻托盘�
 | Windows ARM64 | 暂无原生包，x64 模拟运行也尚未验证。 |
 | 32 位 Windows、Windows 7/8.1、S 模式 | 未进入当前发布和验证范围。 |
 
-CPU 可运行 faster-whisper 与本地 NLLB。Qwen3-ASR 依赖当前 Vulkan 运行时支持的硬件与驱动。CTranslate2 的 NVIDIA 模式使用 CUDA 12 相关库。系统可以打开程序和设备足以多路实时推理是两项独立的验证，详情见[性能与设备建议](performance.zh-CN.md)。
+两种安装包均支持在 CPU 或 Vulkan 上运行 [Cohere 与日语 Parakeet](providers.zh-CN.md#cohere-与-parakeet)。CPU 也可运行 faster-whisper 与本地 NLLB。Qwen3-ASR 依赖当前 Vulkan 运行时支持的硬件与驱动。CTranslate2 的 NVIDIA 模式使用 CUDA 12 相关库。系统可以打开程序和设备足以多路实时推理是两项独立的验证，详情见[性能与设备建议](performance.zh-CN.md)。
 
 ## 源码备用入口
 

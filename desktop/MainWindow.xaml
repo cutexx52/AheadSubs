@@ -180,6 +180,10 @@
      <TextBlock x:Name="AsrModelHeading" Style="{StaticResource Section}"/>
      <ItemsControl x:Name="SpeechDownloads" ItemTemplate="{StaticResource ModelRow}"/>
      <TextBlock x:Name="SharedModelsHint" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+     <TextBlock x:Name="CrispDeviceLabel" Style="{StaticResource Label}"/>
+     <ComboBox x:Name="CrispDevice" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="DeviceChanged"/>
+     <TextBlock x:Name="CohereModeLabel" Style="{StaticResource Label}"/>
+     <ComboBox x:Name="CohereMode" DisplayMemberPath="Label" SelectedValuePath="Value"/>
      <TextBlock x:Name="WhisperDeviceLabel" Style="{StaticResource Label}"/>
      <ComboBox x:Name="WhisperDevice" DisplayMemberPath="Label" SelectedValuePath="Value" SelectionChanged="DeviceChanged"/>
     </StackPanel></Border>

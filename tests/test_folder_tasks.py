@@ -354,6 +354,26 @@ class FolderTaskTest(unittest.TestCase):
             self.assertEqual(client.call_args.kwargs["api_key"], "test-key")
         self.assertEqual(args.mt, "local")
 
+        args.crisp_device, args.cohere_mode = "cpu", "clean"
+        speech = self.rule.model_copy(update={"speech_model": "cohere-nano", "source": "ja"})
+        with patch.object(runtime, "DATA", self.files.directory), patch.object(assets, "model_ready", return_value=True), \
+                patch("aheadsubs.inference.crisp.run") as run, patch("aheadsubs.__main__.openai_client") as client:
+            run.return_value.__enter__.return_value = "http://127.0.0.1:9001/v1"
+            with folder_pipeline(relay, args, settings, speech, build) as pipeline:
+                self.assertEqual(relay.active_background_models(), {"cohere-nano"})
+                self.assertIs(pipeline.translator, relay.translator)
+                self.assertEqual(pipeline.recognizer.model, "cohere-transcribe-2.0-nano")
+                self.assertEqual(client.call_args.kwargs["endpoint"], "http://127.0.0.1:9001/v1")
+            self.assertFalse(relay.active_background_models())
+            running = Namespace(**{**vars(args), "asr": "cohere-nano", "asr_url": "http://127.0.0.1:9012/v1"})
+            with folder_pipeline(relay, running, settings, speech, build) as pipeline:
+                self.assertIs(pipeline, relay.pipeline)
+            run.assert_called_once()
+            from aheadsubs.desktop.folder_tasks import folder_model_args
+            other = self.rule.model_copy(update={"speech_model": "compatible"})
+            self.assertEqual(folder_model_args(running, {"asr_url": "https://example.org"}, other).asr_url,
+                             "https://example.org")
+
         speech = self.rule.model_copy(update={"speech_model": "qwen-0.6b"})
         with patch.object(runtime, "DATA", self.files.directory), patch.object(assets, "model_ready", return_value=False):
             with self.assertRaises(OperationError) as error, folder_pipeline(relay, args, settings, speech, build):

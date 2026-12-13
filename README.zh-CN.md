@@ -61,6 +61,7 @@ AheadSubs 提前读取即将播放的音频，识别语音、翻译对白，再�
 | 领域 | 当前能力 |
 | --- | --- |
 | 本地识别 | Vulkan Qwen3-ASR 0.6B / 1.7B；CPU / 受支持 CUDA 环境的 faster-whisper Small |
+| 本地识别 | [Cohere Transcribe 2 Nano / 2 和日语 Parakeet](docs/providers.zh-CN.md#cohere-与-parakeet)，支持 CPU 或 Vulkan，需手选源语言 |
 | 本地翻译 | CTranslate2 NLLB 600M INT8 |
 | 云端处理 | 百炼 ASR / Qwen-MT、OpenAI 音频/文本 API、ChatGPT OAuth 文本翻译、MiniMax 文本翻译、兼容端点 |
 | 自动化 | MCP/CLI 共用状态、文字翻译、整文件 SRT 生成和播放会话操作；另有 HTTP v1、JSON 桌面桥 |

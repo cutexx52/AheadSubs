@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from ..automation import OperationError
 from ..folder_tasks import FolderWorker, RuleSet, TaskFiles
+from ..inference import crisp
 from ..inference.dashscope import DASHSCOPE_ASR_MODELS
 from ..inference.errors import provider_error
 from ..inference.providers import QWEN_MT_MODELS
@@ -41,7 +42,7 @@ def folder_model_args(args, settings, rule):
         selected.asr, selected.dashscope_asr_model = "dashscope", speech
     elif speech == "compatible":
         selected.asr = speech
-        if args.asr == "qwen" and not args.ast:
+        if args.asr in {"qwen", *crisp.MODELS} and not args.ast:
             selected.asr_url = settings.get("asr_url", runtime.DEFAULTS["asr_url"])
             selected.asr_model = settings.get("asr_model", runtime.DEFAULTS["asr_model"])
     elif speech is not None:
@@ -76,6 +77,8 @@ def folder_pipeline(relay, args, settings, rule, build_pipeline):
     local_models = set()
     if shared_asr is None and selected.asr == "qwen":
         local_models.add(f"qwen-{selected.qwen_size}")
+    if shared_asr is None and selected.asr in crisp.MODELS:
+        local_models.add(selected.asr)
     if shared_asr is None and selected.asr == "local":
         local_models.add("whisper-small")
     if shared_mt is None and selected.mt == "local":
@@ -99,6 +102,8 @@ def folder_pipeline(relay, args, settings, rule, build_pipeline):
 
                 selected.asr_url = resources.enter_context(run(selected.qwen_root, selected.qwen_size))
                 selected.asr_model = "qwen3-asr"
+            elif shared_asr is None and selected.asr in crisp.MODELS:
+                selected.asr_url = resources.enter_context(crisp.run(selected))
             key = runtime.enhancement_key(vars(selected))
             saved = settings.get("translation_enhancements", {}).get(key, {})
             if shared_mt is not None:

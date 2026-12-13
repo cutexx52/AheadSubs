@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import ProxyHandler, build_opener
 
+from ..inference import crisp
 from ..inference.providers import MINIMAX_MODEL
 from ..user_errors import ServiceStateError
 from ..paths import user_data_directory
@@ -35,6 +36,7 @@ DEFAULTS = {
     "asr_url": "http://127.0.0.1:8000/v1", "asr_model": "qwen3-asr",
     "asr": "local", "mt": "local", "device": "cpu", "whisper_model": "small",
     "asr_device": "", "mt_device": "",
+    "crisp_device": "cpu", "cohere_mode": "clean",
     "llm_model": "gpt-4.1-mini", "llm_url": "http://127.0.0.1:11434/v1", "key_file": "",
     "chatgpt_account": "", "chatgpt_model": "",
     "minimax_key_file": "",
@@ -243,7 +245,7 @@ def start_locked(restart, *, on_wait=None, apply_saved=False, progress=None):
 
 
 def uses_local_models(settings):
-    return settings["route"] == "asr+mt" and (settings["asr"] in {"local", "qwen"} or settings["mt"] == "local")
+    return settings["route"] == "asr+mt" and (settings["asr"] in {"local", "qwen", *crisp.MODELS} or settings["mt"] == "local")
 
 
 def service_args(settings):

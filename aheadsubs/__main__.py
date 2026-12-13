@@ -10,6 +10,7 @@ from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .inference import crisp
 from .inference.audio import Segmentation, Segmenter, VAD_THRESHOLDS
 from .inference.chatgpt import ChatGPTTranslation
 from .inference.dashscope import DASHSCOPE_ASR_MODELS, DashScopeAudio
@@ -53,7 +54,7 @@ def loopback_endpoint(endpoint):
         return False
 
 
-def qwen_ready(port):
+def managed_ready(port):
     connection = HTTPConnection("127.0.0.1", port, timeout=0.25)
     try:
         connection.request("GET", "/health")
@@ -67,7 +68,7 @@ def qwen_ready(port):
 def monitor_pipeline(args, recognizer, translator, speech_translator, dashscope_url, usage, *,
                      meter_asr=True, meter_mt=True):
     models = []
-    qwen_port = None
+    managed_port = None
 
     def local(operation, model, device, state="loaded"):
         models.append({"operation": operation, "model": model_label(model), "device": device, "state": state})
@@ -84,8 +85,11 @@ def monitor_pipeline(args, recognizer, translator, speech_translator, dashscope_
         model = "custom" if Path(args.whisper_model).is_dir() else "Whisper-" + args.whisper_model
         local("asr", model, args.asr_device or args.device)
     elif args.asr == "qwen":
-        qwen_port = urlsplit(args.asr_url).port
+        managed_port = urlsplit(args.asr_url).port
         local("asr", "Qwen3-ASR-" + args.qwen_size, "vulkan")
+    elif args.asr in crisp.MODELS:
+        managed_port = urlsplit(args.asr_url).port
+        local("asr", recognizer.model, args.crisp_device)
     elif args.asr == "compatible" and loopback_endpoint(args.asr_url):
         local("asr", recognizer.model, "external", "unverified")
     else:
@@ -107,7 +111,7 @@ def monitor_pipeline(args, recognizer, translator, speech_translator, dashscope_
         local("vad", args.vad_model, "cpu")
 
     def snapshot():
-        if qwen_port is not None and not qwen_ready(qwen_port):
+        if managed_port is not None and not managed_ready(managed_port):
             return [dict(models[0], state="unavailable"), *models[1:]]
         return models
 
@@ -141,6 +145,11 @@ def make_backends(args, desktop_settings, *, shared_asr=None, shared_mt=None, lo
     if recognizer is None:
         if args.asr == "local":
             recognizer = FasterWhisper(args.whisper_model, asr_device, min(args.workers, 2), **model_options)
+        elif args.asr in crisp.MODELS:
+            if not loopback_endpoint(args.asr_url):
+                raise ValueError("Managed speech recognition requires a loopback endpoint")
+            client = openai_client(endpoint=args.asr_url, api_key="local", managed=True)
+            recognizer = crisp.CrispRecognizer(client, args.asr)
         elif args.asr in {"compatible", "qwen"}:
             key = desktop_key("compatible-asr", args.asr_url) if args.asr == "compatible" else None
             client = openai_client(endpoint=args.asr_url, endpoint_key="RELAY_ASR_API_KEY", api_key=key)
@@ -183,6 +192,8 @@ def subtitle_profile(args, settings, translator):
         profile.extend([args.asr_url if args.asr == "compatible" else args.qwen_size, args.asr_model])
     if args.asr == "qwen" and not args.ast:
         profile.append("whisper-tiny-language-detection")
+    if args.asr in crisp.MODELS and not args.ast:
+        profile.extend(crisp.profile(args))
     if args.mt == "qwen-mt" and not args.ast:
         profile.extend([args.qwen_mt_model, dashscope_url])
     if args.mt in {"chatgpt", "minimax"} and not args.ast:
@@ -203,6 +214,8 @@ def transcription_profile(args, settings):
         transcription_profile.extend([args.asr_url, args.asr_model])
     elif args.asr == "qwen":
         transcription_profile.extend([args.qwen_size, args.asr_model])
+    elif args.asr in crisp.MODELS:
+        transcription_profile.extend(crisp.profile(args))
     elif args.asr == "dashscope":
         transcription_profile.extend([dashscope_endpoint(args), args.dashscope_asr_model])
     return transcription_profile
@@ -244,7 +257,10 @@ def parse_command(argv=None):
     parser = argparse.ArgumentParser(prog="python -m aheadsubs")
     commands = parser.add_subparsers(dest="mode", required=True)
     server = commands.add_parser("serve")
-    server.add_argument("--asr", choices=["local", "openai", "compatible", "qwen", "dashscope"], default="local")
+    server.add_argument("--asr", choices=["local", "openai", "compatible", "qwen", "dashscope", *crisp.MODELS], default="local")
+    server.add_argument("--crisp-device", choices=["cpu", "vulkan"], default="cpu",
+                        help="Cohere Transcribe 2 and Japanese Parakeet device")
+    server.add_argument("--cohere-mode", choices=["clean", "verbatim"], default="clean")
     server.add_argument("--dashscope-asr-model", choices=DASHSCOPE_ASR_MODELS, default=DASHSCOPE_ASR_MODELS[0])
     server.add_argument("--qwen-size", choices=["0.6b", "1.7b"], default="1.7b")
     server.add_argument("--qwen-root", type=Path)
@@ -348,6 +364,10 @@ def main():
 
                 args.asr_url = resources.enter_context(run_qwen(args.qwen_root, args.qwen_size))
                 args.asr_model = "qwen3-asr"
+            elif args.asr in crisp.MODELS and not args.ast:
+                if args.default_source and args.default_source.lower() not in crisp.languages(args.asr):
+                    parser.error(f"Unsupported source language for {args.asr}")
+                args.asr_url = resources.enter_context(crisp.run(args))
             relay = make_relay(args, desktop_settings)
             resources.callback(relay.close)
             if args.pot_hotkey_launcher:
@@ -361,6 +381,8 @@ def main():
                     local_models.append("whisper-small")
                 elif args.asr == "qwen":
                     local_models.append(f"qwen-{args.qwen_size}")
+                elif args.asr in crisp.MODELS:
+                    local_models.append(args.asr)
                 if args.mt == "local":
                     local_models.append("nllb")
             defaults = {"source": args.default_source, "target": args.default_target,
