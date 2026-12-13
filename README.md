@@ -61,6 +61,7 @@ Wait for initial buffering before expecting captions; processing speed, network 
 | Area | Available today |
 | --- | --- |
 | Local recognition | Qwen3-ASR 0.6B / 1.7B through Vulkan; faster-whisper Small through CPU / supported CUDA |
+| Local recognition | [Cohere Transcribe 2 Nano / 2 and Japanese Parakeet](docs/providers.md#cohere-and-parakeet) on CPU or Vulkan with manual language selection |
 | Local translation | NLLB 600M INT8 through CTranslate2 |
 | Cloud processing | Alibaba Cloud ASR / Qwen-MT, OpenAI audio/text APIs, ChatGPT OAuth text translation, MiniMax text translation, compatible endpoints |
 | Automation | Shared MCP/CLI operations for status, text translation, whole-file SRT generation and playback sessions; HTTP v1 and JSON desktop bridge |

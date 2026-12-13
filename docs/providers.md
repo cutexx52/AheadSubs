@@ -9,6 +9,7 @@ Choose speech recognition and text translation independently. Fully local proces
 | Stage | Option | Requirements |
 | --- | --- | --- |
 | Local recognition | Qwen3-ASR 0.6B / 1.7B | Windows x64 CrispASR Vulkan runtime, Q4_K weights, shared aligner and Whisper Tiny language detector |
+| Local recognition | Cohere Transcribe 2 Nano / 2 and Parakeet TDT 0.6B JA | Windows x64 CPU or Vulkan with an explicit source language |
 | Local recognition | faster-whisper Small | CTranslate2 on CPU or supported NVIDIA CUDA |
 | Local translation | NLLB 600M INT8 | CTranslate2 CPU/CUDA; base weights of the default checkpoint use CC BY-NC 4.0 |
 | Cloud text | Qwen-MT Flash / Lite / Plus | Alibaba Cloud regional URL and key; receives subtitle text |
@@ -31,6 +32,32 @@ python -m aheadsubs serve --asr dashscope --dashscope-asr-model qwen-audio-3.1-a
 The third command is hybrid; the fourth uses cloud recognition and translation with `DASHSCOPE_API_KEY`. Set the regional endpoint appropriate to your key; do not put keys in commands or Git. Qwen3-ASR runs in a shared service-managed process using its own Vulkan runtime; `--device` sets the CTranslate2 fallback device; `--asr-device` overrides it for local Whisper and `--mt-device` for NLLB. [CrispASR](https://github.com/CrispStrobe/CrispASR) · [NLLB model card](https://huggingface.co/facebook/nllb-200-distilled-600M) · [Qwen-MT API](https://www.alibabacloud.com/help/en/model-studio/qwen-mt-api).
 
 Alibaba ASR may omit language codes. When pairing it with NLLB, which needs an explicit input language, select the source language. [Short-audio API](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-http-api).
+
+### Cohere and Parakeet
+
+Install the desired model under [Local models](desktop.md#everyday-use) before starting the service. The first install downloads both CPU and Vulkan builds of CrispASR 0.8.59 under `crispasr/0.8.59` in the Windows user data directory, separate from Qwen3-ASR. You can then switch devices offline.
+
+| CLI model | Q8_0 weights | Supported source codes |
+| --- | --- | --- |
+| `cohere-nano` | 0.50 GB | `ar de el en es fr it ja ko nl pl pt vi zh` |
+| `cohere-2` | 2.31 GB | Same as Nano |
+| `parakeet-ja` | 0.67 GB | `ja` only |
+
+For Japanese playback with local translation, also install NLLB and run
+
+```powershell
+python -m aheadsubs serve --asr cohere-nano --default-source ja --crisp-device cpu --mt local --device cpu
+```
+
+Select `--crisp-device cpu` (default) or `vulkan`. Cohere supports `--cohere-mode clean` (default, edited speech) or `verbatim` (more conversational detail). Parakeet ignores this option. Set a supported source in playback or with `--default-source`. The pinned backend can return the literal `auto` without a detected language. Use Whisper or Qwen3-ASR for automatic recognition.
+
+Playback and file transcription include the weight digest, runtime version, device, relevant transcript style and language policy in their cache keys. A new local port preserves the cache. Missing timestamps on nonempty text, invalid segment ranges and pathological repetition fail the request so a retry can process the audio again.
+
+#### Optional download mirror
+
+Model downloads default to Hugging Face. To try [HF-Mirror](https://hf-mirror.com/), set `$env:HF_ENDPOINT = "https://hf-mirror.com"` in PowerShell and start AheadSubs from that shell. Use a trusted HTTPS base URL without credentials, query or fragment. The setting also affects other Hub clients launched from that shell. Close the shell to discard the change.
+
+For Qwen, Cohere and Parakeet, the downloader keeps pinned file paths and SHA-256 checks. It attempts to resume interrupted transfers from the chosen host during the same installation. A mirror can redirect to external storage, so the transfer may still use international bandwidth. Runtime ZIPs come from GitHub. See [model licenses](licenses.md).
 
 ### Qwen3-ASR language detection
 

@@ -10,7 +10,9 @@
 
 使用 `python -m aheadsubs serve --asr local --mt none --device cpu` 启动纯识别服务。即使服务同时配置了识别和翻译，文件转录也只调用识别后端。`--ast` 语音翻译配置没有可供这些接口使用的识别器。使用 `--mt none` 时，播放器显示原语字幕。
 
-文件接口接受 multipart 上传并识别第一条音轨。省略 `language` 可自动识别原语音，也适用于混语。显式语言仅作为识别提示。识别质量与语言覆盖取决于所配置的模型。选用云端识别后端时，音频片段会发给对应服务商。文件任务共享推理工作池，在分块之间让位给播放和目录字幕任务。
+文件接口接受 multipart 上传并识别第一条音轨。支持语种检测的模型可以省略 `language` 来自动识别原语音，也适用于混语。显式语言仅作为识别提示。识别质量与语言覆盖取决于所配置的模型。选用云端识别后端时，音频片段会发给对应服务商。文件任务共享推理工作池，在分块之间让位给播放和目录字幕任务。
+
+[Cohere 与 Parakeet](providers.zh-CN.md#cohere-与-parakeet) 要求每次上传都指定支持的 `language`，即使已配置播放默认语言。缺失、自动或不支持的值返回 HTTP 400（`invalid_language`）。播放请求须指定或继承支持的 `source`。
 
 每个缓存目录只由一个服务实例管理转录任务。若同时运行多个转录服务，请为它们分别指定 `--cache`。
 
@@ -136,7 +138,7 @@ Pipecat 的分段 HTTP `OpenAISTTService` 可使用相同的 base URL、模型�
 
 | 字段 | 口径 |
 | --- | --- |
-| `ready`, `models` | 服务完成初始化后才提供状态。自带 Qwen3-ASR 运行时通过本机健康接口复查，不可达时返回 `ready: false`。模型按 `operation`、`model`、`device`、`state` 返回。回环兼容端点的模型状态未知，云端模型只显示已配置。 |
+| `ready`, `models` | 服务完成初始化后才提供状态。托管的 CrispASR 运行时通过本机健康接口复查，不可达时返回 `ready: false`。模型按 `operation`、`model`、`device`、`state` 返回。回环兼容端点的模型状态未知，云端模型只显示已配置。 |
 | `active_sessions`, `sources`, `workers` | 活跃播放会话总数、按入口的播放和文本数量，以及后台已用处理槽位和总量。 |
 | `resources` | 后台及存活子进程的 CPU 占全部逻辑核百分比、工作集内存字节数、最忙 GPU 引擎占用率及独立显存字节数。初始化或计数器不可用时可能为空或缺字段。外部自建模型服务不计入。 |
 | `performance.rtf`, `performance.latency` | 最近 15 分钟、各至多 1,024 个样本。返回 `count` 及最近秩百分位 `p50`、`p95`、`p99`。零样本时百分位为 `null`。 |

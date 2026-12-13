@@ -10,7 +10,9 @@ Start with `python -m aheadsubs serve --asr local --mt local --device cpu`. Clie
 
 Use `python -m aheadsubs serve --asr local --mt none --device cpu` for a recognition-only service. File transcription never invokes either translation backend, including when a combined profile supplies the recognizer. The `--ast` speech-translation profile has no recognizer for these routes. With `--mt none`, playback captions contain source text.
 
-The file routes accept multipart uploads and recognize the first audio stream. Omit `language` for automatic recognition of the source speech, including mixed-language speech. An explicit language is a recognition hint. Recognition quality and language coverage depend on the configured model. Choosing a cloud recognizer sends audio segments to that provider. The file routes use the shared worker pool and yield between chunks to playback and folder subtitle work.
+The file routes accept multipart uploads and recognize the first audio stream. On models with language detection, omit `language` for automatic recognition of the source speech, including mixed-language speech. An explicit language is a recognition hint. Recognition quality and language coverage depend on the configured model. Choosing a cloud recognizer sends audio segments to that provider. The file routes use the shared worker pool and yield between chunks to playback and folder subtitle work.
+
+[Cohere and Parakeet](providers.md#cohere-and-parakeet) require an explicit supported `language` on every upload, even with a playback default. Missing, automatic or unsupported values return HTTP 400 (`invalid_language`). Playback must specify or inherit a supported `source`.
 
 Only one service instance manages transcription jobs per cache directory. Use a distinct `--cache` for each simultaneous transcription service.
 
@@ -138,7 +140,7 @@ POST requests with `Origin` are rejected. Ordinary bodies are limited to 32 KiB;
 
 | Field | Meaning |
 | --- | --- |
-| `ready`, `models` | The endpoint is available after initialization. A bundled Qwen3-ASR health check can set `ready` to false. Each model shows its `operation`, `model`, `device` and `state`. External loopback services have an unknown load state, and cloud models show whether they are configured. |
+| `ready`, `models` | The endpoint is available after initialization. A managed CrispASR health check can set `ready` to false. Each model shows its `operation`, `model`, `device` and `state`. External loopback services have an unknown load state, and cloud models show whether they are configured. |
 | `active_sessions`, `sources`, `workers` | Active playback count, playback and text counts by entry, and worker slots currently busy and available in total. |
 | `resources` | CPU as a percentage of all logical cores, working-set bytes, busiest GPU engine percentage, and dedicated GPU memory bytes for the service process tree. Fields may be null or absent during initialization or when counters are unsupported. Externally managed services are outside this scope. |
 | `performance.rtf`, `performance.latency` | Up to 1,024 samples each in the last 15 minutes. Each returns `count` and nearest-rank `p50`, `p95`, `p99`, with null percentiles when no samples are available. |
