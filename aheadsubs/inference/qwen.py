@@ -1,5 +1,6 @@
 """Managed local Qwen3-ASR using the Windows CrispASR runtime."""
 import hashlib
+import os
 import socket
 import subprocess
 import time
@@ -7,6 +8,7 @@ import zipfile
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, build_opener
 
 from ..paths import user_data_directory
@@ -47,11 +49,31 @@ def complete(path, spec):
     return path.is_file() and path.stat().st_size == spec[0]
 
 
+def download_url(url):
+    """Honor the same explicit HF mirror as the Hub client for model assets only."""
+    endpoint = os.environ.get("HF_ENDPOINT", "").strip().rstrip("/")
+    if not endpoint or not url.startswith("https://huggingface.co/"):
+        return url
+    parts = urlsplit(endpoint)
+    if (parts.scheme != "https" or not parts.hostname or parts.username is not None
+            or parts.query or parts.fragment):
+        raise ValueError("HF_ENDPOINT must be an HTTPS base URL without credentials")
+    return endpoint + url.removeprefix("https://huggingface.co")
+
+
 def download(url, path, digest):
     with TemporaryDirectory(dir=path.parent) as directory:
         temporary = Path(directory) / path.name
-        subprocess.run(["curl.exe", "-fL", "--retry", "2", "--output", str(temporary), url],
-                       creationflags=subprocess.CREATE_NO_WINDOW, check=True, timeout=900)
+        command = ["curl.exe", "-q", "-fL", "--proto", "=https", "--continue-at", "-",
+                   "--output", str(temporary), download_url(url)]
+        for attempt in range(3):
+            try:
+                subprocess.run(command, creationflags=subprocess.CREATE_NO_WINDOW, check=True, timeout=900)
+                break
+            except subprocess.CalledProcessError as exc:
+                if attempt == 2 or exc.returncode not in {6, 7, 18, 22, 28, 35, 52, 55, 56, 92}:
+                    raise
+                time.sleep(2 ** attempt)
         with temporary.open("rb") as file:
             if hashlib.file_digest(file, "sha256").hexdigest() != digest:
                 raise ValueError(f"Download checksum did not match for {path.name}")

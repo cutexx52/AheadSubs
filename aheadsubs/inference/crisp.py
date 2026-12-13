@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ..paths import user_data_directory
-from .errors import ProviderError
+from .errors import ProviderError, provider_error
 from .providers import OpenAIWhisper, clear_dialogue
 from .qwen import download, managed_server
 
@@ -15,6 +15,10 @@ VERSION = "0.8.59"
 RUNTIMES = {
     "cpu": "e1e5ecb3e3bf11abedc8480a55238b98b39b2b9cf9cc60916dd550e4108a27dd",
     "vulkan": "08c555326f17cef477829241e02f81687072869ec77db4f99964fef4daf93392",
+}
+RUNTIME_FILES = {
+    "cpu": ("openblas.dll",),
+    "vulkan": ("crispasr.dll", "ggml-base.dll", "ggml-cpu.dll", "ggml-vulkan.dll", "ggml.dll", "whisper.dll"),
 }
 COHERE_LANGUAGES = frozenset("ar de el en es fr it ja ko nl pl pt vi zh".split())
 
@@ -71,10 +75,15 @@ def executable(device):
     return directory() / f"crispasr-windows-x86_64-{device}" / "crispasr.exe"
 
 
+def runtime_ready(device, folder):
+    return all((folder / name).is_file() for name in
+               ("crispasr.exe", "LICENSE", "THIRD_PARTY_NOTICES.txt", *RUNTIME_FILES[device]))
+
+
 def installed(model_id):
     path = weights(model_id)
     return (path.is_file() and path.stat().st_size == MODELS[model_id].size
-            and all(executable(device).is_file() for device in RUNTIMES))
+            and all(runtime_ready(device, executable(device).parent) for device in RUNTIMES))
 
 
 def install(model_id):
@@ -83,7 +92,7 @@ def install(model_id):
     # Publish each complete runtime directory once. Switching devices then works offline.
     for device, digest in RUNTIMES.items():
         binary = executable(device)
-        if binary.is_file():
+        if runtime_ready(device, binary.parent):
             continue
         with TemporaryDirectory(dir=root) as temp:
             name = binary.parent.name
@@ -93,13 +102,18 @@ def install(model_id):
             with zipfile.ZipFile(archive) as package:
                 package.extractall(temp)
             extracted = Path(temp) / name
-            if not (extracted / binary.name).is_file():
+            if not runtime_ready(device, extracted):
                 raise RuntimeError("Incomplete CrispASR runtime")
             try:
                 extracted.rename(binary.parent)
-            except FileExistsError:
-                if not binary.is_file():
+            except OSError:
+                if not binary.parent.is_dir():
                     raise
+                # An older installation may be missing a DLL or notice. Leave in-use files alone.
+                for item in extracted.iterdir():
+                    target = binary.parent / item.name
+                    if item.is_file() and not target.exists():
+                        item.replace(target)
     if not installed(model_id):
         model = MODELS[model_id]
         download(model.url, weights(model_id), model.sha256)
@@ -125,16 +139,21 @@ class CrispRecognizer(OpenAIWhisper):
         self.source_languages = languages(model_id)
 
     def recognize(self, wav, source):
-        # v0.8.59 returns the literal "auto", which NLLB accepts as an ordinary token.
+        # v0.8.59 can return the literal "auto" instead of a detected language.
         source = (source or "").lower()
         if source not in self.source_languages:
             raise ProviderError("invalid_request")
-        _, cues = super().recognize(wav, source)
+        try:
+            _, cues = super().recognize(wav, source)
+        except Exception as exc:
+            raise provider_error(exc) from exc
         duration = (len(wav) - 44) / 32000  # canonical PCM from Segmenter
         result = []
         for cue in cues:
+            # Allow a short final frame to extend past the last sample, never a distant end.
             if (not math.isfinite(cue.start) or not math.isfinite(cue.end)
-                    or not 0 <= cue.start < min(cue.end, duration) or not clear_dialogue(cue.text)):
+                    or not 0 <= cue.start < min(cue.end, duration) or cue.end > duration + .25
+                    or not clear_dialogue(cue.text)):
                 raise ProviderError("processing_failed")
             result.append(replace(cue, end=min(cue.end, duration), source_language=source))
         return source, result

@@ -6,9 +6,11 @@ import unittest
 import wave
 from contextlib import ExitStack
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from aheadsubs.inference.audio import SAMPLE_RATE, Segmentation, Segmenter, make_wav
+from aheadsubs.inference.crisp import CrispRecognizer
 from aheadsubs.inference.providers import Cue
 from aheadsubs.inference.segmentation import plan_spans
 from aheadsubs.server.engine import Playback, Relay
@@ -78,6 +80,35 @@ class FileTranscriptionTest(unittest.TestCase):
         self.assertEqual([call.args[1] for call in recognizer.recognize.call_args_list], [None] * 3)
         translator.translate.assert_not_called()
         self.assertEqual(list(store.inputs.iterdir()), [])
+
+    def test_local_speech_rejects_auto_before_queueing_and_retries_failed_audio(self):
+        client = Mock()
+        create = client.audio.transcriptions.create
+        relay = self.relay(CrispRecognizer(client, "parakeet-ja"))
+        store = relay.transcriptions
+        for source in (None, "auto", "en"):
+            with self.assertRaises(TranscriptionError) as error:
+                self.submit(relay, 1, source)
+            self.assertEqual(error.exception.code, "invalid_language")
+        self.assertEqual(list(store.inputs.iterdir()), [])
+        media = self.root / "input.wav"
+        media.write_bytes(samples(1))
+        with self.assertRaises(ValueError):
+            relay.update("player", Playback(media, 0))
+        with self.assertRaises(ValueError):
+            relay.update_background("folder", Playback(media, 0, source="en"))
+        self.assertIsNone(relay.background_session)
+        self.assertFalse(relay.sessions)
+        create.assert_not_called()
+        create.side_effect = [SimpleNamespace(language="auto", segments=[Cue(0, .4, "反復" * 10)]),
+                              SimpleNamespace(language="auto", segments=[Cue(.1, .4, "こんにちは")])]
+        identifier = self.submit(relay, 1, "ja")
+        failed = self.job_state(store, identifier, "failed")
+        self.assertEqual((failed["completed_chunks"], failed["error_code"]), (0, "processing_failed"))
+        store.resume(identifier)
+        self.job_state(store, identifier, "completed")
+        self.assertEqual(store.result(identifier)["text"], "こんにちは")
+        self.assertEqual(create.call_count, 2)
 
     def test_silence_completes_without_a_provider_call(self):
         recognizer = Mock()

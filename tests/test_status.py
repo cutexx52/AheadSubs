@@ -122,8 +122,19 @@ class StatusTest(unittest.TestCase):
                                vad_model="silero")
         backend = SimpleNamespace(model="test-model")
         read = monitor_pipeline(args, backend, backend, None, "", None)
-        with patch("aheadsubs.__main__.qwen_ready", side_effect=[True, False]):
+        with patch("aheadsubs.__main__.managed_ready", side_effect=[True, False]):
             self.assertEqual([row["state"] for row in read()], ["loaded", "unverified", "loaded"])
+            self.assertEqual(read()[0]["state"], "unavailable")
+        self.assertFalse(hasattr(backend, "usage_meter"))
+
+    def test_managed_speech_monitors_the_child_and_keeps_usage_local(self):
+        args = SimpleNamespace(asr="cohere-nano", asr_url="http://127.0.0.1:9042/v1",
+                               crisp_device="cpu", mt="none", no_vad=True)
+        backend = SimpleNamespace(model="cohere-transcribe-2.0-nano")
+        read = monitor_pipeline(args, backend, None, None, "", None)
+        with patch("aheadsubs.__main__.managed_ready", side_effect=[True, False]) as ready:
+            self.assertEqual(read()[0]["device"], "cpu")
+            ready.assert_called_once_with(9042)
             self.assertEqual(read()[0]["state"], "unavailable")
         self.assertFalse(hasattr(backend, "usage_meter"))
 

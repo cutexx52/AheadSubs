@@ -13,6 +13,13 @@ from .potplayer_session import native_potplayer, pot_event
 from .runtime import (DATA, DEFAULTS, LAUNCHER, LOG, PAUSED, PYTHON, ROOT,
                       background_start, background_stop, config, healthy, log_output, prepare, save_config, spawn)
 
+SPEECH_LABELS = {
+    "crisp-device": "Cohere / Parakeet · 设备 / Device",
+    "cohere-mode": "Cohere · 转录 / Transcript",
+    "crisp-source": "请手动选择视频语言。Parakeet 仅支持日语。 / Select a language. Parakeet requires Japanese.",
+}
+
+
 def gui(initial_media=None, show_request=None):
     from queue import Empty
 
@@ -180,8 +187,8 @@ def gui(initial_media=None, show_request=None):
         settings["vad_model"].set(selected)
 
     vad_box.bind("<<ComboboxSelected>>", choose_vad)
-    field(advanced, 19, "crisp_device", "Cohere / Parakeet · 设备 / Device", ["cpu", "vulkan"])
-    field(advanced, 20, "cohere_mode", "Cohere · 转录 / Transcript", ["clean", "verbatim"])
+    field(advanced, 19, "crisp_device", SPEECH_LABELS["crisp-device"], ["cpu", "vulkan"])
+    field(advanced, 20, "cohere_mode", SPEECH_LABELS["cohere-mode"], ["clean", "verbatim"])
     ttk.Checkbutton(advanced, text="诊断模式（写入日志）", variable=settings["diagnostics"],
                     onvalue="1", offvalue="0").grid(row=18, columnspan=2, sticky="w", pady=(8, 0))
 
@@ -207,7 +214,7 @@ def gui(initial_media=None, show_request=None):
         if speech.get() in CRISP_LABELS and settings["route"].get() == "asr+mt":
             from ..inference.crisp import languages as supported
             if settings["source"].get() not in supported(settings["asr"].get()):
-                model_status.set("请手动选择视频语言。Parakeet 仅支持日语。 / Select a language. Parakeet requires Japanese.")
+                model_status.set(SPEECH_LABELS["crisp-source"])
                 return
         if not PYTHON.is_file():
             messagebox.showerror("AheadSubs", "The project .venv is missing. See the installation in README.md.")

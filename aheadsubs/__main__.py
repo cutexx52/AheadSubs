@@ -54,7 +54,7 @@ def loopback_endpoint(endpoint):
         return False
 
 
-def qwen_ready(port):
+def managed_ready(port):
     connection = HTTPConnection("127.0.0.1", port, timeout=0.25)
     try:
         connection.request("GET", "/health")
@@ -68,7 +68,7 @@ def qwen_ready(port):
 def monitor_pipeline(args, recognizer, translator, speech_translator, dashscope_url, usage, *,
                      meter_asr=True, meter_mt=True):
     models = []
-    qwen_port = None
+    managed_port = None
 
     def local(operation, model, device, state="loaded"):
         models.append({"operation": operation, "model": model_label(model), "device": device, "state": state})
@@ -85,10 +85,10 @@ def monitor_pipeline(args, recognizer, translator, speech_translator, dashscope_
         model = "custom" if Path(args.whisper_model).is_dir() else "Whisper-" + args.whisper_model
         local("asr", model, args.asr_device or args.device)
     elif args.asr == "qwen":
-        qwen_port = urlsplit(args.asr_url).port
+        managed_port = urlsplit(args.asr_url).port
         local("asr", "Qwen3-ASR-" + args.qwen_size, "vulkan")
     elif args.asr in crisp.MODELS:
-        qwen_port = urlsplit(args.asr_url).port
+        managed_port = urlsplit(args.asr_url).port
         local("asr", recognizer.model, args.crisp_device)
     elif args.asr == "compatible" and loopback_endpoint(args.asr_url):
         local("asr", recognizer.model, "external", "unverified")
@@ -111,7 +111,7 @@ def monitor_pipeline(args, recognizer, translator, speech_translator, dashscope_
         local("vad", args.vad_model, "cpu")
 
     def snapshot():
-        if qwen_port is not None and not qwen_ready(qwen_port):
+        if managed_port is not None and not managed_ready(managed_port):
             return [dict(models[0], state="unavailable"), *models[1:]]
         return models
 
@@ -146,7 +146,9 @@ def make_backends(args, desktop_settings, *, shared_asr=None, shared_mt=None, lo
         if args.asr == "local":
             recognizer = FasterWhisper(args.whisper_model, asr_device, min(args.workers, 2), **model_options)
         elif args.asr in crisp.MODELS:
-            client = openai_client(endpoint=args.asr_url, api_key="local")
+            if not loopback_endpoint(args.asr_url):
+                raise ValueError("Managed speech recognition requires a loopback endpoint")
+            client = openai_client(endpoint=args.asr_url, api_key="local", managed=True)
             recognizer = crisp.CrispRecognizer(client, args.asr)
         elif args.asr in {"compatible", "qwen"}:
             key = desktop_key("compatible-asr", args.asr_url) if args.asr == "compatible" else None

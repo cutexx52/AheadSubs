@@ -22,8 +22,8 @@ public partial class MainWindow : Window
 
     private static void CheckSpeechLanguage(string speech, string source)
     {
-        if (IsCrisp(speech) && (source is "" or "auto" || (speech == "parakeet-ja" && source != "ja")
-                || source == "zh-TW"))
+        if (IsCrisp(speech) && (speech == "parakeet-ja" ? source != "ja"
+                : source is not ("ar" or "de" or "el" or "en" or "es" or "fr" or "it" or "ja" or "ko" or "nl" or "pl" or "pt" or "vi" or "zh")))
             throw new InvalidOperationException(SetupText.Get("crisp-source"));
     }
     private sealed record ModelDownload(string Id, string Label, string Details, string Status, string Action,
@@ -827,6 +827,22 @@ public partial class MainWindow : Window
         Require(catalog["qwen-1.7b"] is { Installed: true, CanAct: false }
                 && catalog["whisper-small"].Details.Contains(0.49.ToString("0.00", InterfaceLocale.Culture)) && catalog["whisper-small"].CanAct,
                 "model size and download state");
+        Require(catalog["cohere-nano"].CanAct && catalog["cohere-2"].CanAct && catalog["parakeet-ja"].CanAct,
+                "optional speech downloads");
+        models["cohere-nano"] = true;
+        PopulateModels("cohere-nano");
+        CrispDevice.SelectedValue = "vulkan";
+        CohereMode.SelectedValue = "verbatim";
+        var nano = CollectSettings();
+        Require(nano["asr"]?.ToString() == "cohere-nano" && nano["crisp_device"]?.ToString() == "vulkan"
+            && nano["cohere_mode"]?.ToString() == "verbatim", "local speech settings");
+        SourceLanguage.SelectedValue = "";
+        bool rejected = false;
+        try { CollectSettings(); }
+        catch (InvalidOperationException ex) { rejected = ex.Message == SetupText.Get("crisp-source"); }
+        Require(rejected, "manual source language");
+        models.Remove("cohere-nano");
+        LoadControls();
         LoadKeys(new JsonObject { ["openai"] = new JsonObject { ["mode"] = "direct", ["saved"] = true } });
         Require(CollectKeyEdits().Count == 0, "loading a stored key leaves it untouched");
         var values = CollectSettings();

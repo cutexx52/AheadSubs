@@ -565,8 +565,9 @@ class Relay:
         with self.lock:
             if not self.background_idle():
                 return None
+            result = self.update(identifier, playback, background=True, pipeline=pipeline)
             self.background_session = identifier
-            return self.update(identifier, playback, background=True, pipeline=pipeline)
+            return result
 
     def active_background_models(self):
         with self.lock:

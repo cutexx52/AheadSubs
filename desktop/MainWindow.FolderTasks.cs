@@ -262,8 +262,8 @@ public partial class MainWindow
             if (!int.TryParse(FolderRuleIdle.Text, out int idle) || idle is < 0 or > 120)
                 throw new InvalidOperationException(FolderFormat("Invalid", FolderText("Idle")));
             string model = Selected(FolderRuleSpeechModel), source = Selected(FolderRuleSource);
-            CheckSpeechLanguage(model == "" ? Selected(SpeechModel) : model,
-                source == "" ? Selected(SourceLanguage) : source);
+            CheckSpeechLanguage(model == "" ? Setting("asr") : model,
+                source == "" ? Setting("source") : source);
             var id = folderRuleId ?? Guid.NewGuid().ToString("N");
             var rule = new JsonObject
             {

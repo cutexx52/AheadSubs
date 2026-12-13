@@ -55,6 +55,25 @@ class LiveSettingsTest(unittest.TestCase):
         return self.client.send("playback", {"session": "player", "path": str(self.video),
                                             "position": 0, "duration": 12, **fields})
 
+    def test_managed_speech_settings_validate_language_and_restart_on_output_changes(self):
+        from aheadsubs.__main__ import parse_command
+        from aheadsubs.desktop.bridge import validate_settings
+        from aheadsubs.desktop.live_settings import local_models
+        from aheadsubs.user_errors import UserInputError
+
+        def models(**changes):
+            settings = validate_settings({"asr": "cohere-nano", "source": "ja", "mt": "local", **changes})
+            return local_models(parse_command(self.runtime.service_args(settings))[1])
+
+        for invalid in ({"source": ""}, {"source": "auto"}, {"asr": "parakeet-ja", "source": "en"},
+                        {"crisp_device": "cuda"}, {"cohere_mode": "summary"}):
+            with self.subTest(invalid=invalid), self.assertRaises(UserInputError):
+                models(**invalid)
+        self.assertEqual(models(), models(source="en"))
+        self.assertNotEqual(models(), models(crisp_device="vulkan"))
+        self.assertNotEqual(models(), models(cohere_mode="verbatim"))
+        self.assertEqual(models(asr="parakeet-ja"), models(asr="parakeet-ja", cohere_mode="verbatim"))
+
     def test_running_service_applies_defaults_and_preserves_models_and_existing_work(self):
         from aheadsubs.desktop.bridge import apply
 
