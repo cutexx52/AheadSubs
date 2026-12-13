@@ -7,6 +7,19 @@ from aheadsubs.inference import qwen
 
 
 class LocalAsrInstallTest(unittest.TestCase):
+    def test_unexpected_download_cannot_replace_existing_weights(self):
+        with tempfile.TemporaryDirectory() as directory:
+            model = Path(directory) / "model.gguf"
+            model.write_bytes(b"original")
+
+            def fetch(command, **kwargs):
+                Path(command[command.index("--output") + 1]).write_bytes(b"changed")
+
+            with patch.object(qwen.subprocess, "CREATE_NO_WINDOW", 0, create=True), \
+                    patch.object(qwen.subprocess, "run", side_effect=fetch), self.assertRaises(ValueError):
+                qwen.download("https://example.org/model", model, qwen.MODEL_FILES["0.6b"][1])
+            self.assertEqual(model.read_bytes(), b"original")
+
     def test_lightweight_install_downloads_an_immutable_checkpoint_once(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
