@@ -18,7 +18,7 @@ RUNTIME_URL = f"https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.5
 ALIGNER = "qwen3-forced-aligner-0.6b-q4_k.gguf"
 ALIGNER_URL = "https://huggingface.co/cstr/qwen3-forced-aligner-0.6b-GGUF/resolve/1ec5110/" + ALIGNER
 MODELS = {
-    "0.6b": "https://huggingface.co/cstr/qwen3-asr-0.6b-GGUF/resolve/main/",
+    "0.6b": "https://huggingface.co/cstr/qwen3-asr-0.6b-GGUF/resolve/58bd3202f835f46b24b17142cb503b0860c737a5/",
     "1.7b": "https://huggingface.co/cstr/qwen3-asr-1.7b-GGUF/resolve/dc93371563f728f1a791e3764d0989f881dec0d6/",
 }
 MODEL_FILES = {

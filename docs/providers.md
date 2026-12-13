@@ -34,6 +34,8 @@ Alibaba ASR may omit language codes. When pairing it with NLLB, which needs an e
 
 ### Qwen3-ASR language detection
 
+Both sizes use fixed Q4_K revisions. If an older app reports a checksum mismatch when installing 0.6B, update AheadSubs and retry. Existing complete installations need no new weights or cache reset.
+
 In automatic mode, the local CrispASR process uses multilingual Whisper Tiny to detect the language of each speech segment. Qwen3-ASR then recognizes the speech, and AheadSubs uses the detected language for translation and bilingual labels. An explicit source language skips the detector. Older installations need the [shared model download](desktop.md#everyday-use) because the pinned runtime otherwise falls back to English. The upgraded Qwen3-ASR playback and folder subtitle pipelines regenerate cues when requested so they can use the corrected language.
 
 ## Subscriptions and authorization
