@@ -45,7 +45,8 @@ def playback_from_json(data, defaults=None):
                     source or None, target, ahead, bilingual)
 
 
-def create_server(relay, port, control_token=None, playback_defaults=None, *, local_models=None, apply_settings=None):
+def create_server(relay, port, control_token=None, playback_defaults=None, *, local_models=None, apply_settings=None,
+                  unavailable_shortcuts=None):
     text_slots = BoundedSemaphore(2)
     transcription = TranscriptionHTTP(relay)
 
@@ -55,6 +56,7 @@ def create_server(relay, port, control_token=None, playback_defaults=None, *, lo
                 return
             if self.path == "/v1/health":
                 self.reply(200, {"service": "subtitle-relay", "pid": os.getpid(),
+                                 "unavailable_shortcuts": unavailable_shortcuts() if unavailable_shortcuts else [],
                                  "active_sessions": relay.active_sessions(), "live_settings": apply_settings is not None,
                                  "local_models": local_models() if callable(local_models) else local_models})
             elif self.path == "/v1/status":
@@ -183,8 +185,9 @@ def create_server(relay, port, control_token=None, playback_defaults=None, *, lo
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
-def serve(relay, port, control_token=None, playback_defaults=None, *, local_models=None, apply_settings=None):
+def serve(relay, port, control_token=None, playback_defaults=None, *, local_models=None, apply_settings=None,
+          unavailable_shortcuts=None):
     with create_server(relay, port, control_token, playback_defaults, local_models=local_models,
-                       apply_settings=apply_settings) as server:
+                       apply_settings=apply_settings, unavailable_shortcuts=unavailable_shortcuts) as server:
         print(f"AheadSubs listening on 127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()

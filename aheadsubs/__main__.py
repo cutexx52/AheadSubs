@@ -370,10 +370,11 @@ def main():
                 args.asr_url = resources.enter_context(crisp.run(args))
             relay = make_relay(args, desktop_settings)
             resources.callback(relay.close)
+            hotkeys = None
             if args.pot_hotkey_launcher:
                 from .adapters.potplayer import start_hotkey
 
-                start_hotkey(args.pot_hotkey_launcher)
+                hotkeys = start_hotkey(args.pot_hotkey_launcher, desktop_settings)
             token = args.control_token_file.read_text(encoding="ascii").strip() if args.control_token_file else None
             local_models = []
             if not args.ast:
@@ -404,7 +405,8 @@ def main():
                     return sorted(set(global_models) | relay.active_background_models())
 
                 local_models = service_models
-            serve(relay, args.port, token, defaults, local_models=local_models, apply_settings=apply_settings)
+            serve(relay, args.port, token, defaults, local_models=local_models, apply_settings=apply_settings,
+                  unavailable_shortcuts=lambda: hotkeys.unavailable if hotkeys else ())
         return
     if args.interval <= 0:
         parser.error("--interval must be positive")

@@ -30,7 +30,7 @@
   <data name="Configure" xml:space="preserve"><value>Configure</value></data>
   <data name="Remove" xml:space="preserve"><value>Uninstall</value></data>
   <data name="ChooseLocation" xml:space="preserve"><value>Choose location…</value></data>
-  <data name="TrayHint" xml:space="preserve"><value>Open PotPlayer look-ahead from the tray menu. Press Ctrl+Alt+J to start or Ctrl+Alt+K to stop.</value></data>
+  <data name="TrayHint" xml:space="preserve"><value>You can also use PotPlayer look-ahead in the tray menu.</value></data>
   <data name="PotHint" xml:space="preserve"><value>In PotPlayer, set real-time subtitle translation to “Do not use”.</value></data>
   <data name="MpvHint" xml:space="preserve"><value>Open AheadSubs from the mpv context menu.</value></data>
   <data name="LocalModels" xml:space="preserve"><value>Local models</value></data>
@@ -138,7 +138,7 @@
   <data name="WindowsFailed" xml:space="preserve"><value>Could not read playback windows. Reopen this menu to retry.</value></data>
   <data name="SubtitlesReady" xml:space="preserve"><value>Subtitle service ready</value></data>
   <data name="SubtitlesStopped" xml:space="preserve"><value>Subtitle service stopped</value></data>
-  <data name="HotkeyHint" xml:space="preserve"><value>Press Ctrl+Alt+J in a PotPlayer window to start translating there.</value></data>
+  <data name="HotkeyHint" xml:space="preserve"><value>See Players for PotPlayer shortcuts.</value></data>
   <data name="StartHint" xml:space="preserve"><value>Select models and start the service. Active playback windows reconnect when you apply settings.</value></data>
   <data name="TrayReady" xml:space="preserve"><value>AheadSubs · ready</value></data>
   <data name="TrayStopped" xml:space="preserve"><value>AheadSubs · stopped</value></data>
@@ -168,7 +168,7 @@
   <data name="InvalidMaximum" xml:space="preserve"><value>Enter a maximum speech duration from 2 to 20 seconds.</value></data>
   <data name="TimedOut" xml:space="preserve"><value>The service timed out. Try again later. If it persists, enable diagnostic logs.</value></data>
   <data name="Applying" xml:space="preserve"><value>Applying settings and reconnecting active windows…</value></data>
-  <data name="Applied" xml:space="preserve"><value>Settings applied. Press Ctrl+Alt+J in the player to start translation.</value></data>
+  <data name="Applied" xml:space="preserve"><value>Settings applied.</value></data>
   <data name="Stopping" xml:space="preserve"><value>Stopping the service and releasing resources…</value></data>
   <data name="Stopped" xml:space="preserve"><value>Service stopped and resources released.</value></data>
   <data name="Configured" xml:space="preserve"><value>Configured</value></data>
@@ -246,4 +246,7 @@
   <data name="Error_service-busy" xml:space="preserve"><value>The previous service operation has not finished. Try again shortly.</value></data>
   <data name="Error_service-start" xml:space="preserve"><value>The subtitle service could not start. Enable diagnostic logs in App settings and retry.</value></data>
   <data name="Chinese" xml:space="preserve"><value>Chinese</value></data>
+  <data name="EnableShortcuts" xml:space="preserve"><value>Enable shortcuts while PotPlayer is in front</value></data>
+  <data name="DuplicateShortcut" xml:space="preserve"><value>Choose different shortcuts to start and stop look-ahead.</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>Windows could not register {0} last time PotPlayer was in front. Check for conflicts or choose another shortcut.</value></data>
 </root>

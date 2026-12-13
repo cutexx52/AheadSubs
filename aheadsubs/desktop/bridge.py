@@ -6,6 +6,7 @@ import sqlite3
 import sys
 from contextlib import redirect_stdout
 
+from ..adapters.potplayer import parse_hotkey
 from ..user_errors import ServiceStateError, UserInputError
 from ..inference import crisp
 from ..inference.errors import ProviderError
@@ -28,6 +29,7 @@ def status():
     except (OSError, ValueError, sqlite3.Error):
         accounts = []
     return {"running": health is not None, "active_sessions": (health or {}).get("active_sessions"),
+            "unavailable_shortcuts": (health or {}).get("unavailable_shortcuts", []),
             "settings": {key: settings[key] for key in runtime.DEFAULTS},
             "credentials": credentials.public_state(settings),
             "chatgpt_accounts": accounts, "minimax_model": MINIMAX_MODEL,
@@ -86,6 +88,13 @@ def validate_settings(updates):
     }.items():
         if settings[key] not in options:
             raise UserInputError("invalid-setting", f"不支持的设置值 {key}。", key)
+    for key in runtime.DEFAULT_KEYS:
+        try:
+            parse_hotkey(settings[key])
+        except ValueError as exc:
+            raise UserInputError("invalid-setting", "无效的 PotPlayer 快捷键。", key) from exc
+    if settings["pot_start_key"] == settings["pot_stop_key"]:
+        raise UserInputError("invalid-setting", "开启和停止快捷键不能相同。", "pot_stop_key")
     if not settings["target"]:
         raise UserInputError("target-required", "请选择字幕目标语言。")
     try:

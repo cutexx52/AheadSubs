@@ -150,6 +150,26 @@
      <DockPanel><TextBlock x:Name="PlayerDetection" Style="{StaticResource Hint}" DockPanel.Dock="Right"/><TextBlock Text="PotPlayer" Style="{StaticResource Section}"/></DockPanel>
      <WrapPanel Margin="0,6,0,14"><Button x:Name="ConfigurePotPlayer" Content="{DynamicResource Desktop.Configure}" Tag="potplayer" Click="ConfigurePlayer"/><Button x:Name="RemovePotPlayer" Content="{DynamicResource Desktop.Remove}" Tag="potplayer" Click="RemovePlayer" Visibility="Collapsed"/><Button x:Name="PickPotPlayer" Content="{DynamicResource Desktop.ChooseLocation}" Tag="potplayer" Click="PickPlayerFolder"/></WrapPanel>
      <TextBlock x:Name="PotPlayerFolder" Style="{StaticResource Hint}" Margin="0,0,0,8"/>
+     <CheckBox x:Name="PotHotkey" Content="{DynamicResource Desktop.EnableShortcuts}" Margin="0,6,0,8"/>
+     <WrapPanel IsEnabled="{Binding IsChecked, ElementName=PotHotkey}">
+      <StackPanel Margin="0,0,24,8">
+       <TextBlock Text="{DynamicResource Desktop.StartLookAhead}" Style="{StaticResource Hint}"/>
+       <StackPanel Orientation="Horizontal">
+        <ComboBox x:Name="PotStartModifiers" Width="150" AutomationProperties.Name="{DynamicResource Desktop.StartLookAhead}"/>
+        <TextBlock Text="+" VerticalAlignment="Center" Margin="6,0"/>
+        <ComboBox x:Name="PotStartKey" Width="82" AutomationProperties.Name="{DynamicResource Desktop.StartLookAhead}"/>
+       </StackPanel>
+      </StackPanel>
+      <StackPanel Margin="0,0,24,8">
+       <TextBlock Text="{DynamicResource Desktop.StopLookAhead}" Style="{StaticResource Hint}"/>
+       <StackPanel Orientation="Horizontal">
+        <ComboBox x:Name="PotStopModifiers" Width="150" AutomationProperties.Name="{DynamicResource Desktop.StopLookAhead}"/>
+        <TextBlock Text="+" VerticalAlignment="Center" Margin="6,0"/>
+        <ComboBox x:Name="PotStopKey" Width="82" AutomationProperties.Name="{DynamicResource Desktop.StopLookAhead}"/>
+       </StackPanel>
+      </StackPanel>
+     </WrapPanel>
+     <TextBlock x:Name="PotConflict" TextWrapping="Wrap" Foreground="Firebrick" Visibility="Collapsed" Margin="0,0,0,8"/>
      <TextBlock Text="{DynamicResource Desktop.TrayHint}" Style="{StaticResource Hint}"/>
      <TextBlock Text="{DynamicResource Desktop.PotHint}" Style="{StaticResource Hint}"/>
     </StackPanel></Border>

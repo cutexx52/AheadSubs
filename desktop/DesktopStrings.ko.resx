@@ -30,7 +30,7 @@
   <data name="Configure" xml:space="preserve"><value>설정</value></data>
   <data name="Remove" xml:space="preserve"><value>제거</value></data>
   <data name="ChooseLocation" xml:space="preserve"><value>위치 선택…</value></data>
-  <data name="TrayHint" xml:space="preserve"><value>트레이 메뉴에서 PotPlayer 미리 읽기를 여세요. Ctrl+Alt+J로 시작하고 Ctrl+Alt+K로 중지합니다.</value></data>
+  <data name="TrayHint" xml:space="preserve"><value>트레이 메뉴에서 PotPlayer 미리 읽기를 여세요.</value></data>
   <data name="PotHint" xml:space="preserve"><value>PotPlayer의 실시간 자막 번역을 ‘사용 안 함’으로 설정하세요.</value></data>
   <data name="MpvHint" xml:space="preserve"><value>mpv의 우클릭 메뉴에서 AheadSubs를 여세요.</value></data>
   <data name="LocalModels" xml:space="preserve"><value>로컬 모델</value></data>
@@ -138,7 +138,6 @@
   <data name="WindowsFailed" xml:space="preserve"><value>재생 창을 읽을 수 없습니다. 이 메뉴를 다시 여세요.</value></data>
   <data name="SubtitlesReady" xml:space="preserve"><value>자막 서비스 준비 완료</value></data>
   <data name="SubtitlesStopped" xml:space="preserve"><value>자막 서비스 중지됨</value></data>
-  <data name="HotkeyHint" xml:space="preserve"><value>PotPlayer 재생 창에서 Ctrl+Alt+J를 눌러 번역을 시작하세요.</value></data>
   <data name="StartHint" xml:space="preserve"><value>모델을 선택하고 서비스를 시작하세요. 설정을 적용하면 활성 재생 창이 다시 연결됩니다.</value></data>
   <data name="TrayReady" xml:space="preserve"><value>AheadSubs · 준비 완료</value></data>
   <data name="TrayStopped" xml:space="preserve"><value>AheadSubs · 중지됨</value></data>
@@ -168,7 +167,7 @@
   <data name="InvalidMaximum" xml:space="preserve"><value>최대 발화 시간은 2–20초 사이로 입력하세요.</value></data>
   <data name="TimedOut" xml:space="preserve"><value>서비스 응답 시간이 초과되었습니다. 나중에 다시 시도하고 문제가 지속되면 진단 로그를 켜세요.</value></data>
   <data name="Applying" xml:space="preserve"><value>설정을 적용하고 재생 창을 다시 연결하는 중…</value></data>
-  <data name="Applied" xml:space="preserve"><value>설정을 적용했습니다. 플레이어에서 Ctrl+Alt+J를 눌러 번역을 시작하세요.</value></data>
+  <data name="Applied" xml:space="preserve"><value>설정을 적용했습니다.</value></data>
   <data name="Stopping" xml:space="preserve"><value>서비스 중지 및 리소스 해제 중…</value></data>
   <data name="Stopped" xml:space="preserve"><value>서비스를 중지하고 리소스를 해제했습니다.</value></data>
   <data name="Configured" xml:space="preserve"><value>설정됨</value></data>
@@ -246,4 +245,8 @@
   <data name="Error_service-busy" xml:space="preserve"><value>이전 서비스 작업이 끝나지 않았습니다. 잠시 후 다시 시도하세요.</value></data>
   <data name="Error_service-start" xml:space="preserve"><value>자막 서비스를 시작하지 못했습니다. 앱 설정에서 진단 로그를 켜고 다시 시도하세요.</value></data>
   <data name="Chinese" xml:space="preserve"><value>중국어</value></data>
+  <data name="HotkeyHint" xml:space="preserve"><value>플레이어 설정에서 PotPlayer 단축키를 확인하세요.</value></data>
+  <data name="EnableShortcuts" xml:space="preserve"><value>PotPlayer가 활성 창일 때만 단축키 사용</value></data>
+  <data name="DuplicateShortcut" xml:space="preserve"><value>미리 읽기 시작과 중지에 서로 다른 단축키를 선택하세요.</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>지난번 PotPlayer로 전환할 때 Windows에서 {0} 키를 등록하지 못했습니다. 충돌을 확인하거나 다른 단축키를 선택하세요.</value></data>
 </root>

@@ -119,7 +119,7 @@ Example response:
 
 | Request | Contract |
 | --- | --- |
-| `GET /v1/health` | Returns `service`, `pid`, `active_sessions`, `local_models`. The count covers external playback sessions. Local model IDs let the desktop protect models currently in use. |
+| `GET /v1/health` | Returns `service`, `pid`, `active_sessions`, `local_models`. `unavailable_shortcuts` lists actions (`start`, `stop`) Windows could not register on the last PotPlayer focus, or an empty array. The count covers external playback sessions. Local model IDs let the desktop protect models currently in use. |
 | `GET /v1/status` | Returns live status and weekly cloud totals. Send `X-AheadSubs-Status: 1`. Requests with `Origin` return `403`. The response uses `Cache-Control: no-store`. |
 | `POST /v1/close` | JSON `{"session":"window-1"}` releases a session; success returns `{}`. |
 | `POST /v1/settings/apply` | Desktop control requests a reload of the saved settings using the startup token and a keyed credential digest. A service advertising `live_settings` in health returns `{"applied":true}` after updating its running pipeline, or `{"applied":false}` when a restart is required. |

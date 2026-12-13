@@ -119,7 +119,7 @@ Pipecat 的分段 HTTP `OpenAISTTService` 可使用相同的 base URL、模型�
 
 | 请求 | 合约 |
 | --- | --- |
-| `GET /v1/health` | 返回 `service`、`pid`、`active_sessions` 和 `local_models`。活跃会话数统计外部播放会话，本地模型标识供桌面端保护运行中的模型。 |
+| `GET /v1/health` | 返回 `service`、`pid`、`active_sessions` 和 `local_models`。`unavailable_shortcuts` 列出上次 PotPlayer 获得焦点时 Windows 无法注册的操作（`start`、`stop`），无冲突时为空数组。活跃会话数统计外部播放会话，本地模型标识供桌面端保护运行中的模型。 |
 | `GET /v1/status` | 返回实时状态和周汇总。请求需带 `X-AheadSubs-Status: 1`，带 `Origin` 的请求返回 `403`。响应使用 `Cache-Control: no-store`。 |
 | `POST /v1/close` | 以 JSON `{"session":"window-1"}` 释放会话，成功返回 `{}`。 |
 | `POST /v1/settings/apply` | 桌面端使用启动控制令牌和凭据的带密钥摘要，请求服务重新读取已保存的设置。健康检查返回 `live_settings` 为真时支持此操作。运行中的服务完成应用后返回 `{"applied":true}`，需要重启时返回 `{"applied":false}`。 |
