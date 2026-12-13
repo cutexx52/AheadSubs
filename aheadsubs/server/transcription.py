@@ -17,6 +17,7 @@ from uuid import uuid4
 
 from ..inference.audio import SAMPLE_RATE, make_wav
 from ..inference.errors import provider_error
+from ..inference.providers import accepts_source
 from ..inference.segmentation import quiet_boundary
 
 
@@ -240,6 +241,8 @@ class Transcriptions:
         size = info.st_size
         with self.relay.lock:
             self.require_backend()
+            if not accepts_source(self.relay.recognizer, language):
+                raise TranscriptionError("invalid_language")
             # A completed or discarded input still occupies space if deletion was blocked.
             retained = [entry.lstat().st_size for entry in self.inputs.glob("*.wav")
                         if re.fullmatch(r"[0-9a-f]{32}", entry.stem)]

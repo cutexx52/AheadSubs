@@ -63,4 +63,9 @@
   <data name="cuda-device" xml:space="preserve"><value>NVIDIA CUDA</value></data>
   <data name="asr-device" xml:space="preserve"><value>音声認識：{0}</value></data>
   <data name="mt-device" xml:space="preserve"><value>翻訳：{0}</value></data>
+  <data name="crisp-device" xml:space="preserve"><value>Cohere と Parakeet の処理デバイス</value></data>
+  <data name="cohere-mode" xml:space="preserve"><value>Cohere の文字起こし形式</value></data>
+  <data name="cohere-clean" xml:space="preserve"><value>整文 · フィラーや言い直しを減らす</value></data>
+  <data name="cohere-verbatim" xml:space="preserve"><value>逐語 · 話し方をそのまま残す</value></data>
+  <data name="crisp-source" xml:space="preserve"><value>動画の言語を手動で選択してください。Parakeet は日本語専用です。</value></data>
 </root>

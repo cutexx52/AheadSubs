@@ -16,6 +16,7 @@ import regex
 from pydantic import Field, field_validator, model_validator
 
 from .automation import Arguments, Generation, MediaPath, OperationError, generate_subtitles
+from .inference import crisp
 from .inference.dashscope import DASHSCOPE_ASR_MODELS
 from .inference.providers import QWEN_MT_MODELS
 from .server.protocol import playback_from_json
@@ -52,7 +53,7 @@ class WatchRule(Arguments):
     @classmethod
     def valid_speech_model(cls, value):
         if value is not None and value not in {"whisper-small", "qwen-0.6b", "qwen-1.7b", "openai",
-                                               "compatible", *DASHSCOPE_ASR_MODELS}:
+                                               "compatible", *crisp.MODELS, *DASHSCOPE_ASR_MODELS}:
             raise ValueError("unsupported recognition model")
         return value
 

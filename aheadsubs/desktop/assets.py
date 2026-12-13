@@ -5,12 +5,16 @@ from contextlib import ExitStack
 from dataclasses import replace
 from pathlib import Path
 
+from ..inference import crisp
 from ..user_errors import UserInputError
 from .runtime import DATA, LAUNCHER, PORT, PYTHON, ROOT, QWEN, config, lock_model_use, lock_service, save_config, service_health
 
 MODELS = {
     "qwen-0.6b": "[本地] Qwen3-ASR 0.6B",
     "qwen-1.7b": "[本地] Qwen3-ASR 1.7B",
+    "cohere-nano": "[本地] Cohere Transcribe 2 Nano",
+    "cohere-2": "[本地] Cohere Transcribe 2",
+    "parakeet-ja": "[本地] Parakeet TDT 0.6B JA",
     "whisper-small": "[本地] Whisper Small",
     "nllb": "[本地] NLLB-200 600M INT8",
 }
@@ -24,6 +28,7 @@ MODEL_ASSETS = {
     "[本地] NLLB-200 600M INT8": ("config.json", "model.bin", "tokenizer.json", "shared_vocabulary.json"),
 }
 QWEN_LABELS = {"[本地] Qwen3-ASR 0.6B": "0.6b", "[本地] Qwen3-ASR 1.7B": "1.7b"}
+CRISP_LABELS = {MODELS[key]: key for key in crisp.MODELS}
 
 
 class ModelRemovalError(ValueError):
@@ -40,6 +45,8 @@ def model_hub():
 def model_ready(label):
     from aheadsubs.inference.qwen import installed
 
+    if label in CRISP_LABELS:
+        return crisp.installed(CRISP_LABELS[label])
     if label in QWEN_LABELS:
         return installed(QWEN, QWEN_LABELS[label])
     if label in LOCAL_MODELS:
@@ -50,7 +57,9 @@ def model_ready(label):
 
 
 def install_model(label):
-    if label in QWEN_LABELS:
+    if label in CRISP_LABELS:
+        crisp.install(CRISP_LABELS[label])
+    elif label in QWEN_LABELS:
         from aheadsubs.inference.qwen import install
 
         install(QWEN, QWEN_LABELS[label])
@@ -77,6 +86,9 @@ def uninstall_model(model_id, label):
         locks.enter_context(lock_model_use(DATA))
         if model_id in active_models(service_health()):
             raise ModelRemovalError("uninstall-active", "请先切换模型或停止字幕服务，再卸载这个模型。")
+        if model_id in crisp.MODELS:
+            crisp.weights(model_id).unlink(missing_ok=True)
+            return
         if label in QWEN_LABELS:
             from ..inference.qwen import paths
 

@@ -7,7 +7,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from .assets import (LOCAL_MODELS, QWEN_LABELS, install_model, install_mpv, install_potplayer,
+from .assets import (CRISP_LABELS, LOCAL_MODELS, QWEN_LABELS, install_model, install_mpv, install_potplayer,
                      model_ready, mpv_directory, potplayer_directory)
 from .potplayer_session import native_potplayer, pot_event
 from .runtime import (DATA, DEFAULTS, LAUNCHER, LOG, PAUSED, PYTHON, ROOT,
@@ -60,7 +60,7 @@ def gui(initial_media=None, show_request=None):
         return widget
 
     asr_models = {
-        "[本地] Whisper Small": "local", **dict.fromkeys(QWEN_LABELS, "qwen"),
+        "[本地] Whisper Small": "local", **dict.fromkeys(QWEN_LABELS, "qwen"), **CRISP_LABELS,
         "[远程] OpenAI Whisper": "openai", "[自定义] 语音识别 API": "compatible",
     }
     qwen_mt_models = {f"[远程] {model}": model for model in QWEN_MT_MODELS}
@@ -110,7 +110,7 @@ def gui(initial_media=None, show_request=None):
     def refresh_models():
         speech_box["values"] = [label for label in asr_models if model_ready(label)]
         translation_box["values"] = [label for label in mt_models if model_ready(label)]
-        unavailable = [label for label in (*QWEN_LABELS, *LOCAL_MODELS) if not model_ready(label)]
+        unavailable = [label for label in (*QWEN_LABELS, *CRISP_LABELS, *LOCAL_MODELS) if not model_ready(label)]
         install_box["values"] = unavailable
         if missing.get() not in unavailable:
             missing.set(unavailable[0] if unavailable else "")
@@ -180,6 +180,8 @@ def gui(initial_media=None, show_request=None):
         settings["vad_model"].set(selected)
 
     vad_box.bind("<<ComboboxSelected>>", choose_vad)
+    field(advanced, 19, "crisp_device", "Cohere / Parakeet · 设备 / Device", ["cpu", "vulkan"])
+    field(advanced, 20, "cohere_mode", "Cohere · 转录 / Transcript", ["clean", "verbatim"])
     ttk.Checkbutton(advanced, text="诊断模式（写入日志）", variable=settings["diagnostics"],
                     onvalue="1", offvalue="0").grid(row=18, columnspan=2, sticky="w", pady=(8, 0))
 
@@ -202,6 +204,11 @@ def gui(initial_media=None, show_request=None):
         if translation.get() in qwen_mt_models:
             settings["qwen_mt_model"].set(qwen_mt_models[translation.get()])
         settings["source"].set(languages[language.get()])
+        if speech.get() in CRISP_LABELS and settings["route"].get() == "asr+mt":
+            from ..inference.crisp import languages as supported
+            if settings["source"].get() not in supported(settings["asr"].get()):
+                model_status.set("请手动选择视频语言。Parakeet 仅支持日语。 / Select a language. Parakeet requires Japanese.")
+                return
         if not PYTHON.is_file():
             messagebox.showerror("AheadSubs", "The project .venv is missing. See the installation in README.md.")
             return

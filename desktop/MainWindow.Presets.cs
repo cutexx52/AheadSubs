@@ -19,6 +19,9 @@ public partial class MainWindow
     {
         var devices = new Choice[] { new(SetupText.Get("cpu-device"), "cpu"), new(SetupText.Get("cuda-device"), "cuda") };
         WhisperDevice.ItemsSource = devices;
+        CrispDevice.ItemsSource = new Choice[] { devices[0], new("Vulkan GPU", "vulkan") };
+        CohereMode.ItemsSource = new Choice[] { new(SetupText.Get("cohere-clean"), "clean"),
+            new(SetupText.Get("cohere-verbatim"), "verbatim") };
         NllbDevice.ItemsSource = devices;
         PresetChoice.ItemsSource = TranslationPreset.All.Select(p => new Choice(SetupText.Get(p.Id), p.Id)).ToArray();
         PresetChoice.SelectedValue = "cpu";
@@ -35,6 +38,10 @@ public partial class MainWindow
         VadModelHint.Text = SetupText.Get("managed-vad");
         SharedModelsHint.Text = SetupText.Get("shared-info");
         WhisperDeviceLabel.Text = SetupText.Get("whisper-device");
+        CrispDeviceLabel.Text = SetupText.Get("crisp-device");
+        CohereModeLabel.Text = SetupText.Get("cohere-mode");
+        AutomationProperties.SetName(CrispDevice, CrispDeviceLabel.Text);
+        AutomationProperties.SetName(CohereMode, CohereModeLabel.Text);
         NllbDeviceLabel.Text = SetupText.Get("nllb-device");
         AutomationProperties.SetName(WhisperDevice, WhisperDeviceLabel.Text);
         AutomationProperties.SetName(NllbDevice, NllbDeviceLabel.Text);

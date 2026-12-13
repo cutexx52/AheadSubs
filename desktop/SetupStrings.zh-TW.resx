@@ -63,4 +63,9 @@
   <data name="cuda-device" xml:space="preserve"><value>NVIDIA CUDA</value></data>
   <data name="asr-device" xml:space="preserve"><value>識別：{0}</value></data>
   <data name="mt-device" xml:space="preserve"><value>翻譯：{0}</value></data>
+  <data name="crisp-device" xml:space="preserve"><value>Cohere 與 Parakeet 運算裝置</value></data>
+  <data name="cohere-mode" xml:space="preserve"><value>Cohere 轉錄方式</value></data>
+  <data name="cohere-clean" xml:space="preserve"><value>整理原文 · 減少語助詞和口誤</value></data>
+  <data name="cohere-verbatim" xml:space="preserve"><value>如實轉錄 · 保留口語表達</value></data>
+  <data name="crisp-source" xml:space="preserve"><value>請手動選擇影片語言。Parakeet 僅支援日文。</value></data>
 </root>

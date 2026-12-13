@@ -58,7 +58,7 @@ public partial class MainWindow
             ApplyWindowLanguage();
             // Keep the editor in place, including unsubmitted model choices, prompts and credentials.
             ComboBox[] choices = [SourceLanguage, TargetLanguage, Vad, CloudProvider, DashScopeSpeech,
-                DashScopeTranslation, WhisperDevice, NllbDevice, PresetChoice, FolderRuleSource,
+                DashScopeTranslation, WhisperDevice, CrispDevice, CohereMode, NllbDevice, PresetChoice, FolderRuleSource,
                 FolderRuleTarget, FolderRuleStyle];
             var selected = choices.Select(box => box.SelectedValue).ToArray();
             string speech = Selected(SpeechModel), translation = Selected(TranslationModel);

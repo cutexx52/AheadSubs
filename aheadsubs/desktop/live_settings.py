@@ -4,6 +4,7 @@ import hmac
 import json
 
 from . import credentials, runtime
+from ..inference import crisp
 from ..server.engine import SubtitlePipeline
 
 
@@ -33,6 +34,8 @@ def local_models(args):
         speech = (args.whisper_model, args.asr_device or args.device)
     elif not args.ast and args.asr == "qwen":
         speech = ("qwen", args.qwen_size)
+    elif not args.ast and args.asr in crisp.MODELS:
+        speech = (args.asr, *crisp.profile(args))
     translation = (args.nllb_model, args.mt_device or args.device) if not args.ast and args.mt == "local" else None
     return speech, translation, args.vad_model
 
@@ -65,7 +68,7 @@ class LiveSettings:
         if (local_models(self.args) != models or updated.diagnostics != self.args.diagnostics
                 or updated.pot_hotkey_launcher != self.args.pot_hotkey_launcher):
             return False
-        if updated.asr == "qwen" and not updated.ast:
+        if updated.asr in {"qwen", *crisp.MODELS} and not updated.ast:
             # The managed child keeps its ephemeral loopback port across live applies.
             updated.asr_url, updated.asr_model = self.args.asr_url, self.args.asr_model
         try:

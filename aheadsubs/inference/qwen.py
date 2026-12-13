@@ -77,19 +77,26 @@ def install(root, size):
         download(LANGUAGE_MODEL_URL, language_model, LANGUAGE_MODEL_FILE[1])
 
 
-@contextmanager
 def run(root, size):
     executable, model, aligner = paths(root, size)
     if not installed(root, size):
         raise RuntimeError("Install the selected Qwen3-ASR model in AheadSubs first")
+    return managed_server(executable, [
+        "--backend", "qwen3", "-m", str(model.resolve()), "-am", str(aligner.resolve()), "--force-aligner",
+        # Without its LID model, CrispASR labels auto-language requests as English.
+        "--lid-model", str(model.with_name(LANGUAGE_MODEL).resolve()),
+    ])
+
+
+@contextmanager
+def managed_server(executable, arguments):
+    executable = executable.resolve()
     with socket.socket() as reserved:
         reserved.bind(("127.0.0.1", 0))
         port = reserved.getsockname()[1]
     server = subprocess.Popen([
         str(executable), "--server", "--host", "127.0.0.1", "--port", str(port),
-        "--backend", "qwen3", "-m", str(model), "-am", str(aligner), "--force-aligner",
-        # Without its LID model, CrispASR labels auto-language requests as English.
-        "--lid-model", str(model.with_name(LANGUAGE_MODEL).resolve()),
+        *arguments,
     ], cwd=executable.parent, creationflags=subprocess.CREATE_NO_WINDOW)
     url = f"http://127.0.0.1:{port}"
     deadline = time.monotonic() + 60
@@ -97,14 +104,14 @@ def run(root, size):
     try:
         while time.monotonic() < deadline:
             if server.poll() is not None:
-                raise RuntimeError(f"Qwen3-ASR failed to start (exit {server.returncode}); see service.log")
+                raise RuntimeError(f"CrispASR failed to start (exit {server.returncode})")
             try:
                 with opener.open(url + "/health", timeout=0.5):
                     break
             except OSError:
                 time.sleep(0.25)
         else:
-            raise RuntimeError("Qwen3-ASR startup timed out; see service.log")
+            raise RuntimeError("CrispASR startup timed out")
         yield url + "/v1"
     finally:
         if server.poll() is None:

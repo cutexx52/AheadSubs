@@ -25,6 +25,24 @@ class Cue:
     source_language: str | None = None
 
 
+def clear_dialogue(text):
+    """Keep normal repetitions, drop pathological runs of the same text."""
+    compact = "".join(char for char in text.casefold() if char.isalnum())
+    if len(compact) < 14:
+        return True
+    for size in range(1, min(12, len(compact) // 7) + 1):
+        repeat = compact[:size]
+        count = len(compact) // size
+        if compact[:count * size] == repeat * count:
+            return False
+    return True
+
+
+def accepts_source(recognizer, source):
+    languages = getattr(recognizer, "source_languages", None)
+    return not isinstance(languages, (set, frozenset)) or (source or "").lower() in languages
+
+
 class Recognizer(Protocol):
     def recognize(self, wav: bytes, source: str | None) -> tuple[str, list[Cue]]: ...
 
