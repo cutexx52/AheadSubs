@@ -137,7 +137,14 @@ class ManagedRecognitionTest(unittest.TestCase):
         self.client = Mock()
         self.request = self.client.audio.transcriptions.create
         self.recognizer = crisp.CrispRecognizer(self.client, "cohere-nano")
-        self.wav = make_wav(bytes(32000))
+        self.wav = make_wav(b"\x01\x00" * 16000)
+
+    def test_digital_silence_cannot_produce_parakeet_captions_with_vad_off(self):
+        recognizer = crisp.CrispRecognizer(self.client, "parakeet-ja")
+        self.request.return_value = SimpleNamespace(language="ja", segments=[Cue(0, 2, "幻聴")])
+        self.assertEqual(recognizer.recognize(make_wav(bytes(96000)), "ja"), ("ja", []))
+        self.request.assert_not_called()
+        self.assertEqual(recognizer.recognize(make_wav(bytes(95998) + b"\x01\x00"), "ja")[1][0].text, "幻聴")
 
     def test_explicit_language_overrides_auto_and_retains_short_repetitions(self):
         self.request.return_value = SimpleNamespace(language="auto", segments=[Cue(.1, 1.02, "はいはい")])

@@ -143,11 +143,16 @@ class CrispRecognizer(OpenAIWhisper):
         source = (source or "").lower()
         if source not in self.source_languages:
             raise ProviderError("invalid_request")
+        # With VAD off Parakeet can emit words for digital silence. Segmenter emits
+        # mono 16 kHz PCM16 with a 44-byte header. Never threshold quiet speech.
+        size = len(wav) - 44
+        if size >= 0 and wav.count(0, 44) == size:
+            return source, []
         try:
             _, cues = super().recognize(wav, source)
         except Exception as exc:
             raise provider_error(exc) from exc
-        duration = (len(wav) - 44) / 32000  # canonical PCM from Segmenter
+        duration = size / 32000
         result = []
         for cue in cues:
             # Allow a short final frame to extend past the last sample, never a distant end.
