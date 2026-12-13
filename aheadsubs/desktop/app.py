@@ -43,7 +43,7 @@ def gui(initial_media=None, show_request=None):
     tabs.add(advanced, text="高级设置")
     tabs.add(pot, text="PotPlayer")
     ttk.Label(setup, text="AheadSubs", font=("Segoe UI", 18, "bold")).grid(row=0, columnspan=3, sticky="w")
-    ttk.Label(setup, text="选择模型后启动服务。在 PotPlayer 中按 Ctrl+Alt+J。").grid(
+    ttk.Label(setup, text="选择模型后启动服务。可从托盘菜单开启预读。").grid(
         row=1, columnspan=3, sticky="w", pady=(0, 12))
     settings = {key: tk.StringVar(value=value) for key, value in config().items()
                 if key in DEFAULTS and isinstance(value, str)}
@@ -295,7 +295,7 @@ def gui(initial_media=None, show_request=None):
     ttk.Label(setup, textvariable=setup_status).grid(row=11, column=1, columnspan=2, sticky="w")
 
     ttk.Button(pot, text="Install PotPlayer translation menu", command=pot_install).pack(anchor="w")
-    ttk.Checkbutton(pot, text="Ctrl+Alt+J 开启预读，Ctrl+Alt+K 关闭预读",
+    ttk.Checkbutton(pot, text=f"{settings['pot_start_key'].get()} 开启预读，{settings['pot_stop_key'].get()} 关闭预读",
                     variable=settings["pot_hotkey"], onvalue="1", offvalue="0",
                     command=save).pack(anchor="w", pady=(8, 0))
     ttk.Label(pot, text="Open a local video in a new PotPlayer window with a live translated subtitle track.",

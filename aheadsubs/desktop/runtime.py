@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import ProxyHandler, build_opener
 
+from ..adapters.potplayer import DEFAULT_KEYS
 from ..inference import crisp
 from ..inference.providers import MINIMAX_MODEL
 from ..user_errors import ServiceStateError
@@ -28,7 +29,7 @@ CONTROL = DATA / "control-token"
 PAUSED = DATA / "service-stopped"
 DEFAULTS = {
     "route": "asr+mt",
-    "pot_hotkey": "1",
+    "pot_hotkey": "1", **DEFAULT_KEYS,
     "diagnostics": "0",
     "qwen_size": "1.7b", "source": "",
     "target": "zh", "bilingual": "0",
@@ -257,7 +258,7 @@ def service_args(settings):
     if settings["bilingual"] == "1":
         args.append("--default-bilingual")
     for name in DEFAULTS:
-        if name in {"source", "target", "bilingual", "translation_enhancements",
+        if name in DEFAULT_KEYS or name in {"source", "target", "bilingual", "translation_enhancements",
                     "potplayer_directory", "mpv_directory", "key_file", "qwen_mt_key_file", "minimax_key_file"}:
             continue
         if name == "pot_hotkey":

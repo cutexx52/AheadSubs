@@ -153,37 +153,98 @@ def current_media(pid, filename):
     raise MediaPathUnavailable(f"PotPlayer 只提供了文件名，找到 {len(candidates)} 个实际路径候选。")
 
 
-def start_hotkey(launcher):
-    """Register dedicated start and stop keys for the foreground PotPlayer window."""
-    def listen():
-        user = ct.WinDLL("user32", use_last_error=True)
-        user.GetForegroundWindow.restype = win.HWND
-        user.GetMessageW.argtypes = [ct.POINTER(win.MSG), win.HWND, win.UINT, win.UINT]
-        commands = {}
-        for identifier, key, argument in ((1, "J", "--pot-hwnd"), (2, "K", "--pot-stop-hwnd")):
-            if user.RegisterHotKey(None, identifier, 0x4003, ord(key)):
-                commands[identifier] = argument
-                print(f"PotPlayer hotkey Ctrl+Alt+{key} registered", flush=True)
+MODIFIERS = {"Ctrl": 2, "Alt": 1, "Ctrl+Alt": 3, "Ctrl+Shift": 6, "Alt+Shift": 5, "Ctrl+Alt+Shift": 7}
+DEFAULT_KEYS = {"pot_start_key": "Ctrl+Alt+J", "pot_stop_key": "Ctrl+Alt+K"}
+
+
+def parse_hotkey(value):
+    modifiers, _, key = value.rpartition("+")
+    if modifiers not in MODIFIERS:
+        raise ValueError(value)
+    if len(key) == 1 and key in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
+        return MODIFIERS[modifiers], ord(key)
+    if key in {f"F{i}" for i in range(1, 12)}:
+        return MODIFIERS[modifiers], 0x6F + int(key[1:])
+    raise ValueError(value)
+
+
+class ForegroundHotkeys:
+    def __init__(self, user, settings):
+        self.user = user
+        self.bindings = [parse_hotkey(settings.get(k, v)) for k, v in DEFAULT_KEYS.items()]
+        self.window = None
+        self.registered = {}
+        self.unavailable = ()
+
+    def focus(self, window):
+        if window == self.window:
+            return
+        for identifier in self.registered:
+            self.user.UnregisterHotKey(None, identifier)
+        self.registered.clear()
+        self.window = window
+        if not window:
+            return
+        failed = []
+        for identifier, (modifiers, key) in enumerate(self.bindings, 1):
+            if self.user.RegisterHotKey(None, identifier, modifiers | 0x4000, key):
+                self.registered[identifier] = ("--pot-hwnd", "--pot-stop-hwnd")[identifier - 1]
             else:
-                print(f"PotPlayer hotkey Ctrl+Alt+{key} is already in use.", flush=True)
-        if not commands:
+                failed.append(("start", "stop")[identifier - 1])
+        # Retain the last result when the user switches back to settings.
+        self.unavailable = tuple(failed)
+
+    def command(self, identifier, foreground):
+        if foreground and foreground == self.window:
+            return self.registered.get(identifier)
+
+
+def start_hotkey(launcher, settings):
+    user = ct.WinDLL("user32", use_last_error=True)
+    user.GetForegroundWindow.restype = win.HWND
+    user.GetMessageW.argtypes = [ct.POINTER(win.MSG), win.HWND, win.UINT, win.UINT]
+    user.GetClassNameW.argtypes = [win.HWND, win.LPWSTR, ct.c_int]
+    user.IsWindowVisible.argtypes = [win.HWND]
+    keys = ForegroundHotkeys(user, settings)
+
+    def listen():
+        callback = ct.WINFUNCTYPE(None, win.HANDLE, win.DWORD, win.HWND, win.LONG, win.LONG, win.DWORD, win.DWORD)
+        user.SetWinEventHook.argtypes = [win.DWORD, win.DWORD, win.HMODULE, callback, win.DWORD, win.DWORD, win.DWORD]
+        user.SetWinEventHook.restype = win.HANDLE
+        user.UnhookWinEvent.argtypes = [win.HANDLE]
+
+        def sync():
+            hwnd = user.GetForegroundWindow()
+            kind = ct.create_unicode_buffer(128)
+            if hwnd and user.IsWindowVisible(hwnd):
+                user.GetClassNameW(hwnd, kind, len(kind))
+            keys.focus(hwnd if kind.value in {"PotPlayer64", "PotPlayer"} else None)
+
+        @callback
+        def changed(*_):
+            sync()
+
+        # EVENT_SYSTEM_FOREGROUND, out of context on this message-loop thread.
+        hook = user.SetWinEventHook(3, 3, None, changed, 0, 0, 0)
+        if not hook:
+            keys.unavailable = ("start", "stop")
             return
         message = win.MSG()
         try:
+            sync()
             while user.GetMessageW(ct.byref(message), None, 0, 0) > 0:
-                if message.message != 0x312 or message.wParam not in commands:
-                    continue
-                foreground = user.GetForegroundWindow()
-                if any(hwnd == foreground for hwnd, _ in list_windows()):
-                    command = commands[message.wParam]
-                    print(f"PotPlayer hotkey {command} hwnd={foreground:#x}", flush=True)
-                    subprocess.Popen([sys.executable, str(launcher), command, str(foreground)],
-                                     creationflags=subprocess.CREATE_NO_WINDOW)
+                if message.message == 0x312:  # WM_HOTKEY
+                    foreground = user.GetForegroundWindow()
+                    command = keys.command(message.wParam, foreground)
+                    if command:
+                        subprocess.Popen([sys.executable, str(launcher), command, str(foreground)],
+                                         creationflags=subprocess.CREATE_NO_WINDOW)
         finally:
-            for identifier in commands:
-                user.UnregisterHotKey(None, identifier)
+            keys.focus(None)
+            user.UnhookWinEvent(hook)
 
     Thread(target=listen, daemon=True).start()
+    return keys
 
 
 class PotPlayer:

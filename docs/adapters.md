@@ -8,7 +8,9 @@ Fresh player setup installs AheadSubs-named scripts. If an existing integration 
 
 ## PotPlayer
 
-With the background service running, press **Ctrl+Alt+J** in a playing PotPlayer window to start look-ahead, or **Ctrl+Alt+K** to stop. Each window is independent. Reloading subtitles preserves playback time; an upper-left notification confirms the operation. The adapter normally polls every 600 ms, temporarily using 150 ms after a seek.
+In **Players → PotPlayer**, enable or disable shortcuts and set separate start and stop combinations. Combine Ctrl or Alt (or both), optionally with Shift, with A–Z, 0–9 or F1–F11. Changing shortcuts restarts the service on Save and apply. Return to Players after focusing PotPlayer to see registration failures. Switching back to PotPlayer retries registration. Shortcuts are reserved only while a PotPlayer playback window is in front. If another application owns a shortcut, choose a different combination or use the tray menu.
+
+With the background service running, the default keys are **Ctrl+Alt+J** in a playing PotPlayer window to start look-ahead, and **Ctrl+Alt+K** to stop. Each window is independent. Reloading subtitles preserves playback time; an upper-left notification confirms the operation. The adapter normally polls every 600 ms, temporarily using 150 ms after a seek.
 
 The service needs a readable file path. The adapter first locates an open file using the title's filename, then searches directories confirmed for that window. If unresolved, it asks you to select the playing file. Hotkeys use the first embedded audio track and the helper's source, target and bilingual settings. For another track or manual binding, see `python -m aheadsubs potplayer --help` and `python -m aheadsubs potplayer-open --help`.
 

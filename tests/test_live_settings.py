@@ -55,6 +55,26 @@ class LiveSettingsTest(unittest.TestCase):
         return self.client.send("playback", {"session": "player", "path": str(self.video),
                                             "position": 0, "duration": 12, **fields})
 
+    def test_shortcut_settings_round_trip_and_require_restart(self):
+        from aheadsubs.__main__ import parse_command
+        from aheadsubs.desktop.bridge import validate_settings
+        from aheadsubs.desktop.live_settings import LiveSettings
+        from aheadsubs.user_errors import UserInputError
+
+        for updates in ({"pot_stop_key": "Ctrl+Alt+J"}, {"pot_start_key": "F5"}):
+            with self.assertRaises(UserInputError):
+                validate_settings(updates)
+        disabled = validate_settings({"pot_hotkey": False, "pot_stop_key": "Alt+F7"})
+        self.assertIsNone(parse_command(self.runtime.service_args(disabled))[1].pot_hotkey_launcher)
+        self.runtime.save_config(disabled)
+        enabled = validate_settings({"pot_hotkey": True})
+        self.assertEqual(enabled["pot_stop_key"], "Alt+F7")
+        _, args = parse_command(self.runtime.service_args(enabled))
+        self.assertEqual(args.pot_hotkey_launcher, self.runtime.LAUNCHER)
+        live = LiveSettings(args, enabled, self.relay, {}, self.token)
+        self.runtime.save_config({**enabled, "pot_start_key": "Ctrl+Shift+8"})
+        self.assertFalse(live.apply(live.stamp))
+
     def test_managed_speech_settings_validate_language_and_restart_on_output_changes(self):
         from aheadsubs.__main__ import parse_command
         from aheadsubs.desktop.bridge import validate_settings

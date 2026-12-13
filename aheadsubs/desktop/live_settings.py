@@ -66,7 +66,9 @@ class LiveSettings:
         _, updated = parse_command(runtime.service_args(settings))
         models = local_models(updated)
         if (local_models(self.args) != models or updated.diagnostics != self.args.diagnostics
-                or updated.pot_hotkey_launcher != self.args.pot_hotkey_launcher):
+                or updated.pot_hotkey_launcher != self.args.pot_hotkey_launcher
+                or (updated.pot_hotkey_launcher and any(settings[k] != self.settings.get(k, v)
+                                                        for k, v in runtime.DEFAULT_KEYS.items()))):
             return False
         if updated.asr in {"qwen", *crisp.MODELS} and not updated.ast:
             # The managed child keeps its ephemeral loopback port across live applies.

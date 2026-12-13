@@ -30,7 +30,7 @@
   <data name="Configure" xml:space="preserve"><value>一键配置</value></data>
   <data name="Remove" xml:space="preserve"><value>一键卸载</value></data>
   <data name="ChooseLocation" xml:space="preserve"><value>选择位置…</value></data>
-  <data name="TrayHint" xml:space="preserve"><value>托盘右键 → PotPlayer 预读。快捷键 Ctrl+Alt+J 开启，Ctrl+Alt+K 关闭。</value></data>
+  <data name="TrayHint" xml:space="preserve"><value>也可以右键点击托盘图标，选择「PotPlayer 预读」。</value></data>
   <data name="PotHint" xml:space="preserve"><value>PotPlayer 的「实时字幕翻译」设为「不使用」。</value></data>
   <data name="MpvHint" xml:space="preserve"><value>mpv 右键菜单 → AheadSubs。</value></data>
   <data name="LocalModels" xml:space="preserve"><value>本地模型</value></data>
@@ -138,7 +138,7 @@
   <data name="WindowsFailed" xml:space="preserve"><value>无法读取窗口，请重新打开此菜单</value></data>
   <data name="SubtitlesReady" xml:space="preserve"><value>字幕服务已就绪</value></data>
   <data name="SubtitlesStopped" xml:space="preserve"><value>字幕服务已停止</value></data>
-  <data name="HotkeyHint" xml:space="preserve"><value>在 PotPlayer 播放窗口按 Ctrl+Alt+J，开始为该窗口翻译。</value></data>
+  <data name="HotkeyHint" xml:space="preserve"><value>可在「播放器」中查看 PotPlayer 快捷键。</value></data>
   <data name="StartHint" xml:space="preserve"><value>选择模型后启动服务。已开启的播放窗口会在应用设置后自动接续。</value></data>
   <data name="TrayReady" xml:space="preserve"><value>AheadSubs · 服务就绪</value></data>
   <data name="TrayStopped" xml:space="preserve"><value>AheadSubs · 已停止</value></data>
@@ -168,7 +168,7 @@
   <data name="InvalidMaximum" xml:space="preserve"><value>最长语音段请填写 2 到 20 之间的秒数。</value></data>
   <data name="TimedOut" xml:space="preserve"><value>后台响应超时。请稍后重试；若持续发生，可开启诊断日志排查。</value></data>
   <data name="Applying" xml:space="preserve"><value>正在应用设置，已开启的窗口会自动接续…</value></data>
-  <data name="Applied" xml:space="preserve"><value>设置已应用。到播放器按 Ctrl+Alt+J 开启翻译。</value></data>
+  <data name="Applied" xml:space="preserve"><value>设置已应用。</value></data>
   <data name="Stopping" xml:space="preserve"><value>正在停止后台并释放资源…</value></data>
   <data name="Stopped" xml:space="preserve"><value>服务已停止，后台资源已释放。</value></data>
   <data name="Configured" xml:space="preserve"><value>已配置</value></data>
@@ -246,4 +246,7 @@
   <data name="Error_service-busy" xml:space="preserve"><value>上一项服务操作尚未完成，请稍后重试。</value></data>
   <data name="Error_service-start" xml:space="preserve"><value>字幕服务启动失败。请打开应用设置中的诊断日志后重试。</value></data>
   <data name="Chinese" xml:space="preserve"><value>中文</value></data>
+  <data name="EnableShortcuts" xml:space="preserve"><value>仅在 PotPlayer 位于前台时启用快捷键</value></data>
+  <data name="DuplicateShortcut" xml:space="preserve"><value>开启和关闭预读需要使用不同的快捷键。</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>上次切到 PotPlayer 时，Windows 无法注册 {0}。请检查快捷键冲突或改用其他组合键。</value></data>
 </root>

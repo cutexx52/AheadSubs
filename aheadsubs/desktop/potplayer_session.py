@@ -87,7 +87,7 @@ def native_potplayer(encoded=None, foreground=None, disable=False):
                 report("off", "预读已关闭")
             elif foreground:
                 if stop.exists():
-                    report("stopping", "预读正在关闭，稍等后按 Ctrl+Alt+J 开启。")
+                    report("stopping", "预读正在关闭，请稍后再开启。")
                 else:
                     report("already-active", "当前窗口的预读已开启")
             else:

@@ -119,6 +119,7 @@ public partial class MainWindow : Window
         }
         Activated += (_, _) =>
         {
+            if (initialized && SettingsPanel.SelectedItem == PlayersTab) _ = Refresh();
             var previous = InterfaceLocale.Culture;
             if (InterfaceLocale.Preference == InterfaceLocale.Automatic && InterfaceLocale.Apply()) RefreshLanguage(previous);
         };
@@ -214,6 +215,7 @@ public partial class MainWindow : Window
             ServiceStrip.Visibility = SettingsPanel.SelectedItem == StatusTab ? Visibility.Collapsed : Visibility.Visible;
         if (previewMode) return;
         await SelectFolderTasksPage();
+        if (SettingsPanel.SelectedItem == PlayersTab && initialized) await Refresh();
         if (SettingsPanel.SelectedItem == InspectTab && initialized) await Inspect();
         if (SettingsPanel.SelectedItem == AutomationTab) await ChangeAutomation();
         if (initialized && SettingsPanel.SelectedItem == TranslationTab && PresetDisclosure.IsExpanded) await CheckPreset();
@@ -318,6 +320,9 @@ public partial class MainWindow : Window
         MinSpeech.Text = Setting("min_speech", "3");
         AsrUrl.Text = Setting("asr_url"); AsrModel.Text = Setting("asr_model");
         LlmUrl.Text = Setting("llm_url");
+        PotHotkey.IsChecked = Setting("pot_hotkey", "1") == "1";
+        LoadShortcut(PotStartModifiers, PotStartKey, Setting("pot_start_key", "Ctrl+Alt+J"));
+        LoadShortcut(PotStopModifiers, PotStopKey, Setting("pot_stop_key", "Ctrl+Alt+K"));
         Diagnostics.IsChecked = Setting("diagnostics") is "1" or "true" or "True";
     }
 
@@ -329,6 +334,26 @@ public partial class MainWindow : Window
             (double.TryParse(VadThreshold.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double current) && Math.Abs(current - oldDefault) < 0.0001))
             VadThreshold.Text = Selected(Vad) == "fsmn" ? "0.8" : "0.5";
         previousVad = Selected(Vad);
+    }
+
+    private static void LoadShortcut(System.Windows.Controls.ComboBox modifiers, System.Windows.Controls.ComboBox key, string shortcut)
+    {
+        modifiers.ItemsSource = new[] { "Ctrl", "Alt", "Ctrl+Alt", "Ctrl+Shift", "Alt+Shift", "Ctrl+Alt+Shift" };
+        key.ItemsSource = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".Select(c => c.ToString())
+            .Concat(Enumerable.Range(1, 11).Select(i => $"F{i}")).ToArray();
+        int split = shortcut.LastIndexOf('+');
+        modifiers.SelectedItem = split > 0 ? shortcut[..split] : "Ctrl+Alt";
+        key.SelectedItem = shortcut[(split + 1)..];
+    }
+
+    private void ShowShortcutConflicts(JsonObject result)
+    {
+        var failed = result["unavailable_shortcuts"] as JsonArray ?? new();
+        var saved = result["settings"];
+        var keys = failed.Select(action => saved?[$"pot_{action}_key"]?.ToString()).Where(k => !string.IsNullOrEmpty(k));
+        var summary = string.Join(", ", keys);
+        PotConflict.Visibility = summary.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        PotConflict.Text = UiText.Get("ShortcutConflict", summary);
     }
 
     private string Setting(string key, string fallback = "") => settings[key]?.ToString() ?? fallback;
@@ -349,6 +374,7 @@ public partial class MainWindow : Window
             models = result["models"] as JsonObject ?? new();
             serviceRunning = result["running"]?.GetValue<bool>() == true;
             serviceFailure = null;
+            ShowShortcutConflicts(result);
             sessionCount = result["active_sessions"] is JsonValue sessions && sessions.TryGetValue<int>(out var count) ? count : null;
             RenderServiceStatus();
             integrations = result["integrations"] as JsonObject ?? new();
@@ -591,9 +617,18 @@ public partial class MainWindow : Window
             throw new InvalidOperationException(UiText.Get("InvalidChunk"));
         if (!double.TryParse(MaxSpeech.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double maximum) || maximum < 2 || maximum > 20)
             throw new InvalidOperationException(UiText.Get("InvalidMaximum"));
+        string start = $"{PotStartModifiers.SelectedItem}+{PotStartKey.SelectedItem}";
+        string stop = $"{PotStopModifiers.SelectedItem}+{PotStopKey.SelectedItem}";
+        if (start == stop)
+        {
+            if (PotHotkey.IsChecked == true) throw new InvalidOperationException(UiText.Get("DuplicateShortcut"));
+            start = Setting("pot_start_key", "Ctrl+Alt+J");
+            stop = Setting("pot_stop_key", "Ctrl+Alt+K");
+        }
         var value = new JsonObject
         {
-            ["source"] = Selected(SourceLanguage), ["route"] = "asr+mt", ["pot_hotkey"] = "1",
+            ["source"] = Selected(SourceLanguage), ["route"] = "asr+mt", ["pot_hotkey"] = PotHotkey.IsChecked == true ? "1" : "0",
+            ["pot_start_key"] = start, ["pot_stop_key"] = stop,
             ["asr_device"] = preset is { Speech: "whisper-small" } ? preset.Device : Selected(WhisperDevice),
             ["crisp_device"] = Selected(CrispDevice), ["cohere_mode"] = Selected(CohereMode),
             ["mt_device"] = preset is { Translation: "nllb" } ? preset.Device : Selected(NllbDevice),
@@ -819,6 +854,20 @@ public partial class MainWindow : Window
                 "each player has one setup action");
         static bool OnPage(TabItem tab, FrameworkElement control) =>
             LogicalTreeHelper.FindLogicalNode((DependencyObject)tab.Content, control.Name) == control;
+        Require(OnPage(PlayersTab, PotHotkey) && CollectSettings()["pot_start_key"]?.ToString() == "Ctrl+Alt+J",
+                "default PotPlayer shortcut");
+        PotStartKey.SelectedItem = "K";
+        try { CollectSettings(); throw new InvalidOperationException("Duplicate shortcut accepted"); }
+        catch (InvalidOperationException ex) when (ex.Message == UiText.Get("DuplicateShortcut")) { }
+        PotStartKey.SelectedItem = "F8";
+        PotHotkey.IsChecked = false;
+        var shortcuts = CollectSettings();
+        Require(shortcuts["pot_hotkey"]?.ToString() == "0" && shortcuts["pot_start_key"]?.ToString() == "Ctrl+Alt+F8",
+                "disabled shortcuts preserve custom keys");
+        ShowShortcutConflicts(new JsonObject { ["unavailable_shortcuts"] = new JsonArray("start"), ["settings"] = shortcuts });
+        Require(PotConflict.Visibility == Visibility.Visible && PotConflict.Text.Contains("Ctrl+Alt+F8"), "shortcut conflict");
+        ShowShortcutConflicts(new JsonObject());
+        LoadControls();
         Require(OnPage(AppSettingsTab, InterfaceLanguage) && OnPage(AppSettingsTab, Diagnostics)
                 && OnPage(AppSettingsTab, CheckUpdateButton), "app preferences are on the App settings page");
         Require(OnPage(TranslationTab, SourceLanguage) && OnPage(TranslationTab, TargetLanguage)

@@ -51,7 +51,7 @@ In **Players (播放器)**, use **One-click setup (一键配置)**, confirm the 
 
 | Current integration | Start / stop |
 | --- | --- |
-| PotPlayer | Open a video; **Ctrl+Alt+J** starts look-ahead and **Ctrl+Alt+K** stops it for that window. Tray controls and native translation-menu extensions are also available. |
+| PotPlayer | Open a video. By default, **Ctrl+Alt+J** starts look-ahead and **Ctrl+Alt+K** stops it for that window. Tray controls and native translation-menu extensions are also available. |
 | mpv 0.42+ | Enable AheadSubs in the native right-click menu. The Lua integration exposes language and look-ahead settings. |
 
 Wait for initial buffering before expecting captions; processing speed, network latency and seeks affect how far ahead subtitles are ready. Closing settings hides the app to the tray. **Stop and exit (停止并退出)** stops the service and releases models. [Player details and additional adapters](docs/adapters.md).

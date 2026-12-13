@@ -30,7 +30,7 @@
   <data name="Configure" xml:space="preserve"><value>Einrichten</value></data>
   <data name="Remove" xml:space="preserve"><value>Deinstallieren</value></data>
   <data name="ChooseLocation" xml:space="preserve"><value>Speicherort wählen…</value></data>
-  <data name="TrayHint" xml:space="preserve"><value>Öffnen Sie „PotPlayer-Vorauslesen“ im Infobereich. Ctrl+Alt+J startet das Vorauslesen, Ctrl+Alt+K beendet es.</value></data>
+  <data name="TrayHint" xml:space="preserve"><value>Öffnen Sie „PotPlayer-Vorauslesen“ im Infobereich.</value></data>
   <data name="PotHint" xml:space="preserve"><value>Setzen Sie die Echtzeit-Untertitelübersetzung in PotPlayer auf „Nicht verwenden“.</value></data>
   <data name="MpvHint" xml:space="preserve"><value>Öffnen Sie AheadSubs über das Kontextmenü von mpv.</value></data>
   <data name="LocalModels" xml:space="preserve"><value>Lokale Modelle</value></data>
@@ -138,7 +138,6 @@
   <data name="WindowsFailed" xml:space="preserve"><value>Wiedergabefenster nicht lesbar. Öffnen Sie dieses Menü erneut.</value></data>
   <data name="SubtitlesReady" xml:space="preserve"><value>Untertiteldienst bereit</value></data>
   <data name="SubtitlesStopped" xml:space="preserve"><value>Untertiteldienst gestoppt</value></data>
-  <data name="HotkeyHint" xml:space="preserve"><value>Drücken Sie im PotPlayer-Fenster Ctrl+Alt+J, um dort die Übersetzung zu starten.</value></data>
   <data name="StartHint" xml:space="preserve"><value>Wählen Sie Modelle und starten Sie den Dienst. Aktive Wiedergabefenster verbinden sich nach dem Anwenden erneut.</value></data>
   <data name="TrayReady" xml:space="preserve"><value>AheadSubs · bereit</value></data>
   <data name="TrayStopped" xml:space="preserve"><value>AheadSubs · gestoppt</value></data>
@@ -168,7 +167,7 @@
   <data name="InvalidMaximum" xml:space="preserve"><value>Geben Sie eine maximale Sprachdauer von 2 bis 20 Sekunden ein.</value></data>
   <data name="TimedOut" xml:space="preserve"><value>Zeitüberschreitung beim Dienst. Versuchen Sie es später erneut und aktivieren Sie bei anhaltenden Problemen die Diagnoseprotokolle.</value></data>
   <data name="Applying" xml:space="preserve"><value>Einstellungen werden angewendet und Fenster neu verbunden…</value></data>
-  <data name="Applied" xml:space="preserve"><value>Einstellungen übernommen. Starten Sie die Übersetzung im Player mit Ctrl+Alt+J.</value></data>
+  <data name="Applied" xml:space="preserve"><value>Einstellungen übernommen.</value></data>
   <data name="Stopping" xml:space="preserve"><value>Dienst wird gestoppt, Ressourcen werden freigegeben…</value></data>
   <data name="Stopped" xml:space="preserve"><value>Dienst gestoppt und Ressourcen freigegeben.</value></data>
   <data name="Configured" xml:space="preserve"><value>Eingerichtet</value></data>
@@ -246,4 +245,8 @@
   <data name="Error_service-busy" xml:space="preserve"><value>Der vorherige Dienstvorgang ist noch nicht fertig. Versuchen Sie es gleich erneut.</value></data>
   <data name="Error_service-start" xml:space="preserve"><value>Untertiteldienst konnte nicht starten. Aktivieren Sie die Diagnoseprotokolle und versuchen Sie es erneut.</value></data>
   <data name="Chinese" xml:space="preserve"><value>Chinesisch</value></data>
+  <data name="HotkeyHint" xml:space="preserve"><value>Die PotPlayer-Tastenkürzel finden Sie unter Player.</value></data>
+  <data name="EnableShortcuts" xml:space="preserve"><value>Tastenkürzel nur bei PotPlayer im Vordergrund aktivieren</value></data>
+  <data name="DuplicateShortcut" xml:space="preserve"><value>Wählen Sie unterschiedliche Tastenkürzel für Start und Stopp.</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>Als PotPlayer zuletzt im Vordergrund war, konnte Windows {0} nicht registrieren. Prüfen Sie mögliche Konflikte oder wählen Sie ein anderes Kürzel.</value></data>
 </root>

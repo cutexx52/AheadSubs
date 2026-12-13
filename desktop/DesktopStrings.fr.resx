@@ -30,7 +30,7 @@
   <data name="Configure" xml:space="preserve"><value>Configurer</value></data>
   <data name="Remove" xml:space="preserve"><value>Désinstaller</value></data>
   <data name="ChooseLocation" xml:space="preserve"><value>Choisir un emplacement…</value></data>
-  <data name="TrayHint" xml:space="preserve"><value>Ouvrez la lecture anticipée de PotPlayer dans le menu de la zone de notification. Ctrl+Alt+J la lance et Ctrl+Alt+K l’arrête.</value></data>
+  <data name="TrayHint" xml:space="preserve"><value>Ouvrez la lecture anticipée de PotPlayer dans le menu de la zone de notification.</value></data>
   <data name="PotHint" xml:space="preserve"><value>Dans PotPlayer, réglez la traduction en temps réel des sous-titres sur « Ne pas utiliser ».</value></data>
   <data name="MpvHint" xml:space="preserve"><value>Ouvrez AheadSubs depuis le menu contextuel de mpv.</value></data>
   <data name="LocalModels" xml:space="preserve"><value>Modèles locaux</value></data>
@@ -138,7 +138,6 @@
   <data name="WindowsFailed" xml:space="preserve"><value>Fenêtres de lecture inaccessibles. Rouvrez ce menu.</value></data>
   <data name="SubtitlesReady" xml:space="preserve"><value>Service de sous-titres prêt</value></data>
   <data name="SubtitlesStopped" xml:space="preserve"><value>Service de sous-titres arrêté</value></data>
-  <data name="HotkeyHint" xml:space="preserve"><value>Dans la fenêtre PotPlayer, appuyez sur Ctrl+Alt+J pour lancer la traduction.</value></data>
   <data name="StartHint" xml:space="preserve"><value>Choisissez les modèles et démarrez le service. Les fenêtres de lecture actives se reconnectent après application des réglages.</value></data>
   <data name="TrayReady" xml:space="preserve"><value>AheadSubs · prêt</value></data>
   <data name="TrayStopped" xml:space="preserve"><value>AheadSubs · arrêté</value></data>
@@ -168,7 +167,7 @@
   <data name="InvalidMaximum" xml:space="preserve"><value>Saisissez une durée maximale de parole de 2 à 20 secondes.</value></data>
   <data name="TimedOut" xml:space="preserve"><value>Le service n’a pas répondu à temps. Réessayez plus tard. Si le problème persiste, activez les journaux de diagnostic.</value></data>
   <data name="Applying" xml:space="preserve"><value>Application des réglages et reconnexion des fenêtres…</value></data>
-  <data name="Applied" xml:space="preserve"><value>Réglages appliqués. Appuyez sur Ctrl+Alt+J dans le lecteur pour traduire.</value></data>
+  <data name="Applied" xml:space="preserve"><value>Réglages appliqués.</value></data>
   <data name="Stopping" xml:space="preserve"><value>Arrêt du service et libération des ressources…</value></data>
   <data name="Stopped" xml:space="preserve"><value>Service arrêté et ressources libérées.</value></data>
   <data name="Configured" xml:space="preserve"><value>Configuré</value></data>
@@ -246,4 +245,8 @@
   <data name="Error_service-busy" xml:space="preserve"><value>L’opération précédente du service est en cours. Réessayez dans un instant.</value></data>
   <data name="Error_service-start" xml:space="preserve"><value>Le service n’a pas pu démarrer. Activez les journaux dans les paramètres de l’application et réessayez.</value></data>
   <data name="Chinese" xml:space="preserve"><value>Chinois</value></data>
+  <data name="HotkeyHint" xml:space="preserve"><value>Consultez les raccourcis de PotPlayer dans Lecteurs.</value></data>
+  <data name="EnableShortcuts" xml:space="preserve"><value>Activer les raccourcis uniquement si PotPlayer est au premier plan</value></data>
+  <data name="DuplicateShortcut" xml:space="preserve"><value>Choisissez des raccourcis différents pour lancer et arrêter la lecture anticipée.</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>Windows n’a pas pu enregistrer {0} la dernière fois que PotPlayer était au premier plan. Vérifiez les conflits ou choisissez un autre raccourci.</value></data>
 </root>
